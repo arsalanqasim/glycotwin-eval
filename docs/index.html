@@ -1,0 +1,2438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GlycoTwin Eval — Verified ML Evaluation Dossier</title>
+  <meta name="description" content="Verified aggregate benchmark results for GlycoTwin across glucose forecasting, conformal fairness, multilingual RAG reranking, and dish vision.">
+  <style>
+:root {
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --surface-subtle: #f1f3f5;
+  --ink: #111827;
+  --ink-2: #4b5563;
+  --ink-3: #6b7280;
+  --line: rgba(17, 24, 39, 0.09);
+  --line-strong: rgba(17, 24, 39, 0.16);
+  --accent: #0f766e;
+  --accent-hover: #0d625b;
+  --accent-soft: rgba(15, 118, 110, 0.08);
+  --good: #15803d;
+  --bad: #b91c1c;
+  --bad-soft: rgba(185, 28, 28, 0.07);
+  --warn: #a16207;
+  --warn-soft: rgba(161, 98, 7, 0.08);
+  --shadow-subtle: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 140ms;
+  --dur-base: 180ms;
+  --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.58;
+  -webkit-font-smoothing: antialiased;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  z-index: 50;
+}
+.skip-link:focus { left: 16px; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.accent-text { color: var(--accent); }
+.bad-text { color: var(--bad); }
+.muted { color: var(--ink-3); }
+.emph { font-weight: 500; color: var(--ink); }
+
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-family: var(--font-serif);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+
+/* Header / Asymmetric Hero */
+.hero {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 48px 0 40px;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+.hero-meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.hero-meta .sep { margin: 0 8px; color: var(--line-strong); }
+.hero-sub {
+  margin: 16px 0 24px;
+  max-width: 580px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: var(--accent-hover); color: #ffffff; text-decoration: none; }
+  .btn-secondary:hover { background: var(--surface-subtle); text-decoration: none; }
+}
+.jump-links {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.jump-links a { color: var(--ink-2); }
+
+/* Hero right-hand hairline ledger */
+.hero-ledger {
+  border-top: 1px solid var(--line-strong);
+  padding-top: 8px;
+}
+.hero-ledger-title {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.hero-ledger-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.hero-ledger-row:last-child { border-bottom: none; }
+.hl-label {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.hl-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.hl-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Sections */
+.section {
+  padding: 56px 0 8px;
+}
+.section-head {
+  margin-bottom: 24px;
+  max-width: 720px;
+}
+.section-head p {
+  margin: 8px 0 0;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* Surface containers (nested radius: 12px outer, 24px pad -> 6px inner) */
+.surface-block {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--shadow-subtle);
+}
+.diagram-scroll {
+  overflow-x: auto;
+  padding: 20px;
+}
+.svg-diagram {
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  display: block;
+}
+.svg-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart-frame {
+  overflow-x: auto;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+/* Boundary scope ledger */
+.scope-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 24px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.scope-col h3 { font-size: 15px; }
+.scope-sub {
+  font-size: 13px;
+  color: var(--accent);
+  margin: 4px 0 12px;
+}
+.clean-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.clean-list li { margin-bottom: 6px; }
+.clean-list li:last-child { margin-bottom: 0; }
+
+/* Tabs with sliding transform indicator */
+.tabs-wrap {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--line-strong);
+  margin-bottom: 24px;
+}
+.tab-btn {
+  position: relative;
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 12px 16px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  border-radius: 6px 6px 0 0;
+  transition: color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out);
+}
+.tab-btn:active { transform: scale(0.97); }
+.tab-btn[aria-selected="true"] { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .tab-btn:hover { color: var(--ink); background: rgba(17, 24, 39, 0.03); }
+}
+.tab-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  width: 100px;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.tab-panel {
+  display: none;
+  opacity: 0;
+}
+.tab-panel.active {
+  display: block;
+  opacity: 1;
+  animation: panelFade 160ms var(--ease-out) both;
+}
+@keyframes panelFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.tab-lead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.tab-lead h3 {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+}
+.tab-lead p {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  max-width: 720px;
+}
+
+/* Asymmetric wide chart + narrow rail */
+.split-wide-narrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(270px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.detail-rail {
+  border-top: 1px solid var(--line-strong);
+}
+.rail-section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rail-section:last-child { border-bottom: none; }
+.rail-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.rail-copy {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+
+/* Block toolbar & cohort segmented control */
+.block-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.seg-group {
+  display: inline-flex;
+  background: var(--surface-subtle);
+  padding: 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.seg-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+.seg-btn:active { transform: scale(0.97); }
+.seg-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-subtle);
+}
+.quiet-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.cohort-view { display: none; }
+.cohort-view.active {
+  display: block;
+  animation: panelFade 150ms var(--ease-out) both;
+}
+.panel-meta-line {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.inline-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ledger-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+}
+.ledger-row:last-child { margin-bottom: 0; }
+.ledger-key { font-size: 12px; color: var(--ink-3); }
+.ledger-val { font-size: 14px; font-weight: 500; color: var(--ink); }
+.ledger-note { font-size: 12px; color: var(--ink-3); }
+
+/* Flat mono tags */
+.exp-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.exp-tag {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-2);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.tag-accent { background: var(--accent-soft); color: var(--accent); }
+.tag-bad { background: var(--bad-soft); color: var(--bad); }
+.tag-warn { background: var(--warn-soft); color: var(--warn); }
+.tag-muted { background: var(--surface-subtle); color: var(--ink-2); }
+
+.block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.block-title { font-size: 15px; font-weight: 500; color: var(--ink); }
+.block-sub { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+
+/* Hairline Tables */
+.table-scroll { overflow-x: auto; }
+.data-table, .mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.data-table th, .mini-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  color: var(--ink-3);
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line-strong);
+  white-space: nowrap;
+}
+.data-table td, .mini-table td {
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.data-table tr:last-child td, .mini-table tr:last-child td { border-bottom: none; }
+.mini-table .total-row td {
+  border-top: 1px solid var(--line-strong);
+  font-weight: 500;
+  color: var(--ink);
+}
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.delta-accent { color: var(--accent); font-weight: 500; }
+.delta-bad { color: var(--bad); font-weight: 500; }
+.cell-primary { font-weight: 500; color: var(--ink); }
+.cell-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+/* Win / Tie / Loss ledger */
+.wtl-legend {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+.swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.swatch-accent { background: var(--accent); }
+.swatch-tie { background: #d1d5db; }
+.swatch-bad { background: var(--bad); }
+.wtl-stack { display: flex; flex-direction: column; gap: 12px; }
+.wtl-item {
+  display: grid;
+  grid-template-columns: 88px 1fr 78px;
+  gap: 10px;
+  align-items: center;
+}
+.wtl-meta { display: flex; flex-direction: column; font-size: 12.5px; line-height: 1.25; }
+.wtl-lang { font-weight: 500; color: var(--ink); }
+.wtl-track {
+  display: flex;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+.wtl-win { background: var(--accent); }
+.wtl-tie { background: #d1d5db; }
+.wtl-loss { background: var(--bad); }
+.wtl-nums {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Numbered Failure Postmortem Ledger */
+.postmortem-ledger {
+  border-top: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 0 24px;
+  box-shadow: var(--shadow-subtle);
+}
+.postmortem-row {
+  display: grid;
+  grid-template-columns: 36px 128px minmax(0, 1fr) 172px;
+  gap: 20px;
+  align-items: start;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+.postmortem-row:last-child { border-bottom: none; }
+.pm-index {
+  font-size: 12px;
+  color: var(--ink-3);
+  padding-top: 3px;
+}
+.pm-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.pm-severity {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.pm-body h3 {
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+.pm-body p {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.pm-decision {
+  font-size: 13px;
+  color: var(--ink);
+}
+.pm-decision span {
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.pm-metric {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bad);
+  padding-top: 2px;
+}
+
+/* Reproducible Synthetic Demo */
+.cli-strip {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+.cli-strip code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.btn-copy {
+  appearance: none;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+.btn-copy:active { transform: scale(0.97); }
+.btn-copy.copied {
+  background: var(--accent-soft);
+  border-color: rgba(15, 118, 110, 0.35);
+  color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-copy:hover { background: var(--line); }
+}
+
+.demo-ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-subtle);
+}
+.demo-cell {
+  border-right: 1px solid var(--line);
+  padding-right: 16px;
+}
+.demo-cell:last-child { border-right: none; padding-right: 0; }
+.demo-label { font-size: 12px; color: var(--ink-3); margin-bottom: 6px; }
+.demo-fig { font-size: 18px; font-weight: 500; color: var(--ink); }
+.demo-sub { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+
+.json-details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0;
+}
+.json-details summary {
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.json-pre {
+  margin: 0;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-x: auto;
+  max-height: 360px;
+  border-radius: 0 0 8px 8px;
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 64px;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 28px 0 40px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.site-footer strong { font-weight: 500; color: var(--ink); }
+
+/* Responsive */
+@media (max-width: 920px) {
+  .hero-grid,
+  .split-wide-narrow,
+  .scope-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .demo-ledger { grid-template-columns: 1fr; }
+  .demo-cell { border-right: none; border-bottom: 1px solid var(--line); padding: 0 0 16px; }
+  .demo-cell:last-child { border-bottom: none; padding-bottom: 0; }
+  .postmortem-row {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 8px 16px;
+  }
+  .pm-meta { grid-column: 2; flex-direction: row; align-items: center; }
+  .pm-body { grid-column: 2; }
+  .pm-metric { grid-column: 2; text-align: left; }
+}
+@media (max-width: 560px) {
+  .container { padding: 0 16px; }
+  .hero { padding: 32px 0 28px; }
+  .section { padding: 40px 0 4px; }
+  .surface-block { padding: 16px; }
+  .postmortem-ledger { padding: 0 16px; }
+  .tab-btn { padding: 10px 12px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-meta">
+          <span>Arsalan Qasim</span><span class="sep">/</span><span>COMSATS University Islamabad</span><span class="sep">/</span><span>No patient data</span>
+        </div>
+        <h1>GlycoTwin Eval</h1>
+        <p class="hero-sub">Aggregate results from 47 controlled ML experiments across post-meal glucose forecasting, conformal fairness, multilingual retrieval, and dish vision. Kept strictly separate from the deployed two-person FYP capstone.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#benchmarks">Jump to benchmarks</a>
+          <a class="btn btn-secondary" href="https://github.com/arsalanqasim/glycotwin-eval" rel="noopener">GitHub repository</a>
+        </div>
+        <div class="jump-links">
+          <a href="#boundary">Ownership boundary</a>
+          <a href="#failures">Failure log</a>
+          <a href="#synthetic-demo">Synthetic demo</a>
+        </div>
+      </div>
+
+      <aside class="hero-ledger" aria-label="At-a-glance benchmark summary">
+        <div class="hero-ledger-title">At a glance (offline research lab)</div>
+        <div class="hero-ledger-row">
+          <div>
+            <span class="hl-label">Controlled experiments</span>
+            <span class="hl-sub">Solely owned by Arsalan Qasim</span>
+          </div>
+          <span class="hl-val">47</span>
+        </div>
+        <div class="hero-ledger-row">
+          <div>
+            <span class="hl-label">LightGBM P1 rise MAE</span>
+            <span class="hl-sub">CGMacros / Shanghai T2D (LOPO)</span>
+          </div>
+          <span class="hl-val">30.17 / 30.92</span>
+        </div>
+        <div class="hero-ledger-row">
+          <div>
+            <span class="hl-label">AI-READI subjects audited</span>
+            <span class="hl-sub">708,058 anchors · conformal check</span>
+          </div>
+          <span class="hl-val">3,925</span>
+        </div>
+        <div class="hero-ledger-row">
+          <div>
+            <span class="hl-label">Nemotron top-20 R@5 delta</span>
+            <span class="hl-sub">60.39% vs 54.62% shipped (~19s CPU)</span>
+          </div>
+          <span class="hl-val">+5.8 pts</span>
+        </div>
+      </aside>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+    <section class="section" id="boundary">
+      <div class="section-head">
+        <h2>Project boundary and ownership</h2>
+        <p>What shipped in the hosted Azure capstone is documented separately from offline research experiments that stayed behind an evaluation or latency gate.</p>
+      </div>
+      <div class="surface-block">
+        <div class="diagram-scroll" style="padding:0">
+          <svg viewBox="0 0 960 328" class="svg-diagram" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">GlycoTwin boundary between Deployed FYP App and Offline Research Lab</title>
+  <desc id="arch-desc">Left panel shows the two-person Deployed FYP App on Azure; right panel shows the 47-experiment Offline Research Lab solely owned by Arsalan Qasim, separated by an evidence and latency gate.</desc>
+
+  <!-- Left panel: Deployed FYP App -->
+  <rect x="12" y="12" width="432" height="256" rx="8" fill="#ffffff" stroke="#d5dae1" stroke-width="1.25"/>
+  <line x1="12" y1="54" x2="444" y2="54" stroke="#e5e9ee" stroke-width="1"/>
+  <text x="28" y="38" font-family="Georgia, serif" font-size="15" font-weight="500" fill="#111827">Deployed FYP app</text>
+  <text x="428" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#6b7280">2-person capstone</text>
+
+  <!-- FYP internal components -->
+  <rect x="28" y="70" width="192" height="52" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="40" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#111827">FastAPI backend</text>
+  <text x="40" y="109" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#4b5563">Meal logging and sessions</text>
+
+  <rect x="236" y="70" width="192" height="52" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="248" y="92" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#111827">LightGBM forecast path</text>
+  <text x="248" y="109" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#4b5563">Optional inference endpoint</text>
+
+  <line x1="220" y1="96" x2="236" y2="96" stroke="#6b7280" stroke-width="1.25"/>
+  <polyline points="231,92 236,96 231,100" fill="none" stroke="#6b7280" stroke-width="1.25"/>
+
+  <rect x="28" y="138" width="400" height="54" rx="6" fill="#f0f7f6" stroke="#0f766e" stroke-opacity="0.35" stroke-width="1"/>
+  <text x="40" y="160" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#0d5c56">Hybrid EN / UR / RU RAG coach</text>
+  <text x="40" y="177" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#355e5a">MiniLM + BM25 + TF-IDF with pre/post-generation safety checks</text>
+
+  <line x1="124" y1="122" x2="124" y2="138" stroke="#6b7280" stroke-width="1.25"/>
+  <polyline points="120,133 124,138 128,133" fill="none" stroke="#6b7280" stroke-width="1.25"/>
+
+  <rect x="28" y="208" width="124" height="44" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="90" y="227" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">PostgreSQL</text>
+  <text x="90" y="242" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#6b7280">Relational store</text>
+
+  <rect x="166" y="208" width="124" height="44" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="228" y="227" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Redis</text>
+  <text x="228" y="242" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#6b7280">Cache and state</text>
+
+  <rect x="304" y="208" width="124" height="44" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="366" y="227" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Docker / Azure</text>
+  <text x="366" y="242" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#6b7280">Hosted capstone</text>
+
+  <!-- Center evidence gate -->
+  <line x1="480" y1="18" x2="480" y2="262" stroke="#c5ccd6" stroke-width="1.25" stroke-dasharray="4 4"/>
+  <rect x="449" y="114" width="62" height="44" rx="5" fill="#f7f8fa" stroke="#b9c1cc" stroke-width="1"/>
+  <text x="480" y="133" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="500" fill="#111827">Gate</text>
+  <text x="480" y="147" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9" fill="#4b5563">Offline</text>
+  <text x="480" y="102" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" fill="#6b7280">Not shipped</text>
+
+  <!-- Right panel: Offline Research Lab -->
+  <rect x="516" y="12" width="432" height="256" rx="8" fill="#ffffff" stroke="#0f766e" stroke-opacity="0.45" stroke-width="1.25"/>
+  <line x1="516" y1="54" x2="948" y2="54" stroke="#dce8e6" stroke-width="1"/>
+  <text x="532" y="38" font-family="Georgia, serif" font-size="15" font-weight="500" fill="#111827">Offline research lab</text>
+  <text x="932" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#0f766e">47 experiments · Arsalan</text>
+
+  <rect x="532" y="70" width="192" height="62" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="544" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Track A · Meal forecasting</text>
+  <text x="544" y="106" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4b5563">CGMacros and Shanghai LOPO</text>
+  <text x="544" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0f766e">10 TSFM families benchmarked</text>
+
+  <rect x="740" y="70" width="192" height="62" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="752" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Track A · AI-READI scale</text>
+  <text x="752" y="106" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4b5563">3,925 subjects · 708k anchors</text>
+  <text x="752" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#b91c1c">Conformal audit (EXP-047)</text>
+
+  <rect x="532" y="146" width="192" height="62" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="544" y="166" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Track C · RAG reranking</text>
+  <text x="544" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4b5563">180 Qs (EN/UR/RU) · 105 docs</text>
+  <text x="544" y="197" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#a16207">~19s/query CPU holdback</text>
+
+  <rect x="740" y="146" width="192" height="62" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="752" y="166" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Track B · Dish vision</text>
+  <text x="752" y="182" font-family="system-ui, -apple-system, sans-serif" font-size="10" fill="#4b5563">SMF Pool T · 1,466 images</text>
+  <text x="752" y="197" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#b91c1c">License-locked · claim refuted</text>
+
+  <rect x="532" y="219" width="400" height="33" rx="5" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="732" y="240" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#4b5563">Failure log: 16 RAG regressions · 60-min gap cliff · depth MAPE 59–74% · T2D undercoverage</text>
+
+  <!-- Bottom ownership strip -->
+  <rect x="12" y="280" width="936" height="36" rx="6" fill="#ffffff" stroke="#e2e6ec" stroke-width="1"/>
+  <text x="28" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#4b5563">
+    <tspan font-weight="500" fill="#111827">Arsalan Qasim ownership:</tspan>
+    <tspan dx="6">Backend services &amp; Azure deployment · ML forecasting pipelines · Multilingual retrieval &amp; safety eval · All 47 offline lab experiments</tspan>
+  </text>
+</svg>
+        </div>
+        <div class="scope-grid">
+          <div class="scope-col">
+            <h3>Deployed FYP App</h3>
+            <div class="scope-sub">Two-person capstone at COMSATS University Islamabad</div>
+            <ul class="clean-list"><li>FastAPI backend services for meal logging and user session workflows</li><li>Glucose forecasting service with optional LightGBM path</li><li>Hybrid EN/UR/RU RAG coach (MiniLM + BM25 + TF-IDF) with pre/post-generation safety checks</li><li>Dockerized Azure deployment with PostgreSQL and Redis</li></ul>
+          </div>
+          <div class="scope-col">
+            <h3>Offline Research Lab (47 experiments)</h3>
+            <div class="scope-sub">Solely owned by Arsalan Qasim — NOT deployed unless explicitly noted</div>
+            <ul class="clean-list"><li>Controlled LOPO meal-response evaluations across CGMacros and Shanghai T2D</li><li>10 TSFM families benchmarked with covariate and fine-tuning ablations</li><li>AI-READI scale replication (3,925 subjects) and split-conformal fairness audit</li><li>Multilingual EN/UR/RU reranking, top-k, and CPU latency studies</li><li>Pakistani dish vision benchmarks and open-weights audit</li><li>Structured failure analyses (gap cliffs, depth portion failure, cohort undercoverage)</li></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benchmarks">
+      <div class="section-head">
+        <h2>Benchmark explorer</h2>
+        <p>Select a track to inspect verified aggregate metrics, 95% confidence intervals, subgroup gaps, and the reason each candidate shipped or stayed offline.</p>
+      </div>
+
+      <div class="tabs-wrap" role="tablist" aria-label="Benchmark tracks">
+        <button type="button" class="tab-btn" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true" tabindex="0">Meal-response forecasting</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-scale" aria-controls="panel-scale" aria-selected="false" tabindex="-1">AI-READI scale &amp; conformal</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-rag" aria-controls="panel-rag" aria-selected="false" tabindex="-1">Multilingual RAG &amp; latency</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-vision" aria-controls="panel-vision" aria-selected="false" tabindex="-1">Dish vision &amp; governance</button>
+        <span class="tab-indicator" aria-hidden="true"></span>
+      </div>
+
+      <div class="tab-panel active" role="tabpanel" id="panel-a" aria-labelledby="tab-a">
+        
+    <div class="tab-lead">
+      <div>
+        <h3>Meal-Response Forecasting</h3>
+        <p>Target is post-meal glucose rise (mg/dL) under strict leave-one-participant-out (LOPO) evaluation. Never compare directly with AI-READI ambient MAE, which uses a different target and protocol.</p>
+      </div>
+      <div class="exp-tags"><span class="exp-tag">EXP-001</span> <span class="exp-tag">EXP-009</span> <span class="exp-tag">EXP-010</span> <span class="exp-tag">EXP-020</span></div>
+    </div>
+
+    <div class="split-wide-narrow">
+      <div class="surface-block">
+        <div class="block-toolbar">
+          <div class="seg-group" role="tablist" aria-label="Forecasting cohort">
+            <button type="button" class="seg-btn" role="tab" data-cohort="cgmacros" aria-selected="true" tabindex="0">CGMacros · 45 subjects</button><button type="button" class="seg-btn" role="tab" data-cohort="shanghai_t2d" aria-selected="false" tabindex="-1">Shanghai T2D · 102 subjects</button>
+          </div>
+          <span class="quiet-label">LOPO rise MAE</span>
+        </div>
+        
+        <div class="cohort-view active" data-cohort-panel="cgmacros">
+          <div class="panel-meta-line">
+            45 participants · 1,132 meal windows · Known carbs · 5-min CGM · LOPO, post-48h meal windows
+          </div>
+          <div class="chart-frame">
+            <svg viewBox="0 0 680 378" class="svg-chart" role="img" aria-label="CGMacros LOPO meal-rise MAE forest plot">
+  <text x="14" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Model</text>
+  <text x="224" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Rise MAE (mg/dL, lower is better)</text>
+  <text x="552" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">MAE &amp; 95% CI</text>
+  <line x1="10" y1="28" x2="670" y2="28" stroke="#d5dae1" stroke-width="1"/>
+  <line x1="224.0" y1="28" x2="224.0" y2="344" stroke="#eceff3" stroke-width="1"/><line x1="224.0" y1="344" x2="224.0" y2="349" stroke="#9ca3af" stroke-width="1"/><text x="224.0" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">25</text><line x1="301.5" y1="28" x2="301.5" y2="344" stroke="#eceff3" stroke-width="1"/><line x1="301.5" y1="344" x2="301.5" y2="349" stroke="#9ca3af" stroke-width="1"/><text x="301.5" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">35</text><line x1="379.0" y1="28" x2="379.0" y2="344" stroke="#eceff3" stroke-width="1"/><line x1="379.0" y1="344" x2="379.0" y2="349" stroke="#9ca3af" stroke-width="1"/><text x="379.0" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">45</text><line x1="456.5" y1="28" x2="456.5" y2="344" stroke="#eceff3" stroke-width="1"/><line x1="456.5" y1="344" x2="456.5" y2="349" stroke="#9ca3af" stroke-width="1"/><text x="456.5" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">55</text><line x1="534.0" y1="28" x2="534.0" y2="344" stroke="#eceff3" stroke-width="1"/><line x1="534.0" y1="344" x2="534.0" y2="349" stroke="#9ca3af" stroke-width="1"/><text x="534.0" y="362" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">65</text>
+  <line x1="264.1" y1="28" x2="264.1" y2="344" stroke="#0f766e" stroke-width="1.15" stroke-dasharray="3 3"/>
+  <text x="264.1" y="374" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0f766e">Champion 30.17</text>
+  
+  <rect x="6" y="36.0" width="668" height="30" rx="4" fill="#f3f8f7"/>
+  <text x="14" y="55.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Personalized LightGBM (P1)</text>
+  <line x1="236.9" y1="51.0" x2="296.9" y2="51.0" stroke="#0f766e" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="236.9" y1="47.0" x2="236.9" y2="55.0" stroke="#0f766e" stroke-width="1.2" opacity="0.7"/><line x1="296.9" y1="47.0" x2="296.9" y2="55.0" stroke="#0f766e" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="264.1" cy="51.0" r="5.0" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="55.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">30.17<tspan fill="#6b7280" font-size="9.5"> [26.7, 34.4]</tspan></text>
+  <line x1="10" y1="68.0" x2="670" y2="68.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="89.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Chronos-2 fine-tuned + carb</text>
+  <line x1="249.2" y1="85.0" x2="308.6" y2="85.0" stroke="#374151" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="249.2" y1="81.0" x2="249.2" y2="89.0" stroke="#374151" stroke-width="1.2" opacity="0.7"/><line x1="308.6" y1="81.0" x2="308.6" y2="89.0" stroke="#374151" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="277.9" cy="85.0" r="5.0" fill="#374151" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="89.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">31.95<tspan fill="#6b7280" font-size="9.5"> [28.2, 35.9]</tspan></text>
+  <line x1="10" y1="102.0" x2="670" y2="102.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="123.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Global LightGBM (P0)</text>
+  <line x1="248.4" y1="119.0" x2="320.8" y2="119.0" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="248.4" y1="115.0" x2="248.4" y2="123.0" stroke="#6b7280" stroke-width="1.2" opacity="0.7"/><line x1="320.8" y1="115.0" x2="320.8" y2="123.0" stroke="#6b7280" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="283.4" cy="119.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="123.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">32.66<tspan fill="#6b7280" font-size="9.5"> [28.1, 37.5]</tspan></text>
+  <line x1="10" y1="136.0" x2="670" y2="136.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="157.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-Bolt-small fine-tuned</text>
+  
+  <circle cx="296.5" cy="153.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="157.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">34.35<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  <line x1="10" y1="170.0" x2="670" y2="170.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="191.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Ridge regression</text>
+  <line x1="275.1" y1="187.0" x2="368.7" y2="187.0" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="275.1" y1="183.0" x2="275.1" y2="191.0" stroke="#6b7280" stroke-width="1.2" opacity="0.7"/><line x1="368.7" y1="183.0" x2="368.7" y2="191.0" stroke="#6b7280" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="322.1" cy="187.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="191.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">37.66<tspan fill="#6b7280" font-size="9.5"> [31.6, 43.7]</tspan></text>
+  <line x1="10" y1="204.0" x2="670" y2="204.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="225.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-2 fine-tuned (no carb)</text>
+  
+  <circle cx="374.9" cy="221.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="225.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">44.47<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  <line x1="10" y1="238.0" x2="670" y2="238.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="259.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-2 zero-shot + carb</text>
+  
+  <circle cx="407.4" cy="255.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="259.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">48.67<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  <line x1="10" y1="272.0" x2="670" y2="272.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="293.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-2 zero-shot</text>
+  
+  <circle cx="424.3" cy="289.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="293.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">50.85<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  <line x1="10" y1="306.0" x2="670" y2="306.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="327.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Persistence</text>
+  <line x1="423.9" y1="323.0" x2="523.8" y2="323.0" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="423.9" y1="319.0" x2="423.9" y2="327.0" stroke="#6b7280" stroke-width="1.2" opacity="0.7"/><line x1="523.8" y1="319.0" x2="523.8" y2="327.0" stroke="#6b7280" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="474.3" cy="323.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="327.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">57.30<tspan fill="#6b7280" font-size="9.5"> [50.8, 63.7]</tspan></text>
+  
+  <line x1="224" y1="344" x2="534" y2="344" stroke="#9ca3af" stroke-width="1"/>
+</svg>
+          </div>
+          <div class="inline-stats-row">
+            <div class="ledger-row">
+              <span class="ledger-key">Champion (P1)</span>
+              <span class="ledger-val mono">30.17 mg/dL</span>
+              <span class="ledger-note">95% CI [26.67, 34.41]</span>
+            </div>
+            <div class="ledger-row"><span class="ledger-key">Chronos-2 FT+carb vs P1</span><span class="ledger-val mono">+1.78 mg/dL</span><span class="ledger-note">95% CI [-1.00, 4.57] · Tie</span></div>
+            <div class="ledger-row"><span class="ledger-key">Champion iAUC120 error</span><span class="ledger-val mono">1898.8</span><span class="ledger-note">95% CI [1702.2, 2123.8]</span></div><div class="ledger-row"><span class="ledger-key">Champion peak-time error</span><span class="ledger-val mono">40.0 min</span><span class="ledger-note">95% CI [37.2, 43.1]</span></div>
+          </div>
+        </div>
+        <div class="cohort-view" data-cohort-panel="shanghai_t2d">
+          <div class="panel-meta-line">
+            102 participants · 2,324 meal windows · Estimated carbs · 15-min CGM · LOPO, post-48h meal windows
+          </div>
+          <div class="chart-frame">
+            <svg viewBox="0 0 680 242" class="svg-chart" role="img" aria-label="Shanghai T2D LOPO meal-rise MAE forest plot">
+  <text x="14" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Model</text>
+  <text x="224" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Rise MAE (mg/dL, lower is better)</text>
+  <text x="552" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">MAE &amp; 95% CI</text>
+  <line x1="10" y1="28" x2="670" y2="28" stroke="#d5dae1" stroke-width="1"/>
+  <line x1="224.0" y1="28" x2="224.0" y2="208" stroke="#eceff3" stroke-width="1"/><line x1="224.0" y1="208" x2="224.0" y2="213" stroke="#9ca3af" stroke-width="1"/><text x="224.0" y="226" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">25</text><line x1="286.0" y1="28" x2="286.0" y2="208" stroke="#eceff3" stroke-width="1"/><line x1="286.0" y1="208" x2="286.0" y2="213" stroke="#9ca3af" stroke-width="1"/><text x="286.0" y="226" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">30</text><line x1="348.0" y1="28" x2="348.0" y2="208" stroke="#eceff3" stroke-width="1"/><line x1="348.0" y1="208" x2="348.0" y2="213" stroke="#9ca3af" stroke-width="1"/><text x="348.0" y="226" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">35</text><line x1="410.0" y1="28" x2="410.0" y2="208" stroke="#eceff3" stroke-width="1"/><line x1="410.0" y1="208" x2="410.0" y2="213" stroke="#9ca3af" stroke-width="1"/><text x="410.0" y="226" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">40</text><line x1="472.0" y1="28" x2="472.0" y2="208" stroke="#eceff3" stroke-width="1"/><line x1="472.0" y1="208" x2="472.0" y2="213" stroke="#9ca3af" stroke-width="1"/><text x="472.0" y="226" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">45</text><line x1="534.0" y1="28" x2="534.0" y2="208" stroke="#eceff3" stroke-width="1"/><line x1="534.0" y1="208" x2="534.0" y2="213" stroke="#9ca3af" stroke-width="1"/><text x="534.0" y="226" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">50</text>
+  <line x1="297.4" y1="28" x2="297.4" y2="208" stroke="#0f766e" stroke-width="1.15" stroke-dasharray="3 3"/>
+  <text x="297.4" y="238" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#0f766e">Champion 30.92</text>
+  
+  <rect x="6" y="36.0" width="668" height="30" rx="4" fill="#f3f8f7"/>
+  <text x="14" y="55.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Personalized LightGBM (P1)</text>
+  <line x1="269.5" y1="51.0" x2="327.4" y2="51.0" stroke="#0f766e" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="269.5" y1="47.0" x2="269.5" y2="55.0" stroke="#0f766e" stroke-width="1.2" opacity="0.7"/><line x1="327.4" y1="47.0" x2="327.4" y2="55.0" stroke="#0f766e" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="297.4" cy="51.0" r="5.0" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="55.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">30.92<tspan fill="#6b7280" font-size="9.5"> [28.7, 33.3]</tspan></text>
+  <line x1="10" y1="68.0" x2="670" y2="68.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="89.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Chronos-2 fine-tuned + carb</text>
+  <line x1="300.3" y1="85.0" x2="366.0" y2="85.0" stroke="#374151" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/><line x1="300.3" y1="81.0" x2="300.3" y2="89.0" stroke="#374151" stroke-width="1.2" opacity="0.7"/><line x1="366.0" y1="81.0" x2="366.0" y2="89.0" stroke="#374151" stroke-width="1.2" opacity="0.7"/>
+  <circle cx="332.5" cy="85.0" r="5.0" fill="#374151" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="89.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">33.75<tspan fill="#6b7280" font-size="9.5"> [31.1, 36.5]</tspan></text>
+  <line x1="10" y1="102.0" x2="670" y2="102.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="123.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-2 fine-tuned (no carb)</text>
+  
+  <circle cx="392.5" cy="119.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="123.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">38.59<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  <line x1="10" y1="136.0" x2="670" y2="136.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="157.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-2 zero-shot + carb</text>
+  
+  <circle cx="499.9" cy="153.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="157.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">47.25<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  <line x1="10" y1="170.0" x2="670" y2="170.0" stroke="#f1f3f5" stroke-width="1"/>
+  
+  <text x="14" y="191.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#374151">Chronos-2 zero-shot</text>
+  
+  <circle cx="518.0" cy="187.0" r="3.8" fill="#6b7280" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="552" y="191.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="400" fill="#374151">48.71<tspan fill="#6b7280" font-size="9.5"></tspan></text>
+  
+  <line x1="224" y1="208" x2="534" y2="208" stroke="#9ca3af" stroke-width="1"/>
+</svg>
+          </div>
+          <div class="inline-stats-row">
+            <div class="ledger-row">
+              <span class="ledger-key">Champion (P1)</span>
+              <span class="ledger-val mono">30.92 mg/dL</span>
+              <span class="ledger-note">95% CI [28.67, 33.34]</span>
+            </div>
+            <div class="ledger-row"><span class="ledger-key">Chronos-2 FT+carb vs P1</span><span class="ledger-val mono">+2.82 mg/dL</span><span class="ledger-note">95% CI [1.23, 4.47] · P1 significantly better</span></div>
+            <div class="ledger-row"><span class="ledger-key">Champion iAUC120 error</span><span class="ledger-val mono">1995.7</span><span class="ledger-note">95% CI [1851.8, 2145.5]</span></div><div class="ledger-row"><span class="ledger-key">Champion peak-time error</span><span class="ledger-val mono">47.6 min</span><span class="ledger-note">95% CI [45.2, 49.9]</span></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="detail-rail">
+        <div class="rail-section">
+          <div class="rail-title">Why LightGBM stayed champion</div>
+          <p class="rail-copy">Ten time-series foundation model families were tested across eight experiments. Adding known-future carb covariates drove 8/8 significant gains in EXP-020 (CGMacros FT+cov −12.53 mg/dL vs FT alone), yet a tuned LightGBM model with 12 personal 48-hour statistics still beat every TSFM on Shanghai T2D and tied Chronos-2 on CGMacros with far lower compute cost.</p>
+          <div class="exp-tags" style="margin-top:12px">
+            <span class="exp-tag">EXP-010</span> <span class="exp-tag">EXP-019</span> <span class="exp-tag">EXP-020</span> <span class="exp-tag">EXP-029</span> <span class="exp-tag">EXP-031</span> <span class="exp-tag">EXP-033</span> <span class="exp-tag">EXP-044</span> <span class="exp-tag">EXP-045</span>
+          </div>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">Metric separation rule</div>
+          <p class="rail-copy">Post-meal rise MAE (this tab) measures peak excursion after logged meals. AI-READI ambient MAE (next tab) measures unlogged continuous forecasting. They use different targets and protocols and are never pooled.</p>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">Deployment status</div>
+          <p class="rail-copy">The FYP backend ships an optional LightGBM forecasting path. Fine-tuned TSFMs remain offline research artifacts.</p>
+        </div>
+      </aside>
+    </div>
+    
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-scale" aria-labelledby="tab-scale">
+        
+    <div class="tab-lead">
+      <div>
+        <h3>AI-READI Scale Replication &amp; Conformal Fairness</h3>
+        <p>Ambient glucose forecasting (no meal logs) — distinct target and protocol from meal-rise MAE.</p>
+      </div>
+      <div class="exp-tags"><span class="exp-tag">EXP-046</span> <span class="exp-tag">EXP-047</span></div>
+    </div>
+
+    <div class="split-wide-narrow">
+      <div class="surface-block">
+        <div class="block-head">
+          <div>
+            <div class="block-title">Pooled split-conformal coverage hides T2D undercoverage</div>
+            <div class="block-sub">Pooled split-conformal coverage appeared near-nominal overall (80% target: 80.0–80.4%; 90% target: 89.9–90.2%), yet 6/24 cohort × horizon × target cells fell outside ±5 percentage points.</div>
+          </div>
+          <span class="tag tag-bad">6/24 outside ±5 pts</span>
+        </div>
+        <div class="chart-frame">
+          <svg viewBox="0 0 600 268" class="svg-chart" role="img" aria-label="EXP-047 split-conformal coverage disparity between T2D and healthy cohorts">
+  <circle cx="132" cy="16" r="4.5" fill="#b91c1c"/>
+  <text x="142" y="20" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#374151">T2D cohort</text>
+  <circle cx="224" cy="16" r="4.5" fill="#0f766e"/>
+  <text x="234" y="20" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#374151">Healthy cohort</text>
+  <line x1="336" y1="16" x2="352" y2="16" stroke="#111827" stroke-width="1.25" stroke-dasharray="3 2"/>
+  <text x="358" y="20" font-family="system-ui, -apple-system, sans-serif" font-size="11" fill="#374151">Nominal target</text>
+  <line x1="10" y1="32" x2="590" y2="32" stroke="#d5dae1" stroke-width="1"/>
+  <line x1="132.0" y1="32" x2="132.0" y2="230" stroke="#eceff3" stroke-width="1"/><line x1="132.0" y1="230" x2="132.0" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="132.0" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">65%</text><line x1="180.6" y1="32" x2="180.6" y2="230" stroke="#eceff3" stroke-width="1"/><line x1="180.6" y1="230" x2="180.6" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="180.6" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">70%</text><line x1="229.1" y1="32" x2="229.1" y2="230" stroke="#eceff3" stroke-width="1"/><line x1="229.1" y1="230" x2="229.1" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="229.1" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">75%</text><line x1="277.7" y1="32" x2="277.7" y2="230" stroke="#cbd5e1" stroke-width="1"/><line x1="277.7" y1="230" x2="277.7" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="277.7" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">80%</text><line x1="326.3" y1="32" x2="326.3" y2="230" stroke="#eceff3" stroke-width="1"/><line x1="326.3" y1="230" x2="326.3" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="326.3" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">85%</text><line x1="374.9" y1="32" x2="374.9" y2="230" stroke="#cbd5e1" stroke-width="1"/><line x1="374.9" y1="230" x2="374.9" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="374.9" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">90%</text><line x1="423.4" y1="32" x2="423.4" y2="230" stroke="#eceff3" stroke-width="1"/><line x1="423.4" y1="230" x2="423.4" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="423.4" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">95%</text><line x1="472.0" y1="32" x2="472.0" y2="230" stroke="#eceff3" stroke-width="1"/><line x1="472.0" y1="230" x2="472.0" y2="235" stroke="#9ca3af" stroke-width="1"/><text x="472.0" y="248" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">100%</text>
+  
+  <rect x="229.1" y="53.0" width="97.1" height="36" fill="#111827" fill-opacity="0.035"/>
+  <line x1="277.7" y1="51.0" x2="277.7" y2="91.0" stroke="#111827" stroke-width="1.25" stroke-dasharray="3 2"/>
+  <text x="14" y="69.0" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#111827">+60 min</text>
+  <text x="14" y="84.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">Target 80% (±5 band)</text>
+  <line x1="222.3" y1="71.0" x2="335.0" y2="71.0" stroke="#9ca3af" stroke-width="2"/>
+  <circle cx="222.3" cy="71.0" r="5.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="335.0" cy="71.0" r="5.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="222.3" y="61.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#b91c1c">74.3%</text>
+  <text x="335.0" y="61.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#0f766e">85.9%</text>
+  <text x="490" y="69.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#b91c1c">Gap 11.6 pts</text>
+  <text x="490" y="84.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">Width 47.2 mg/dL</text>
+  <rect x="229.1" y="115.0" width="97.1" height="36" fill="#111827" fill-opacity="0.035"/>
+  <line x1="277.7" y1="113.0" x2="277.7" y2="153.0" stroke="#111827" stroke-width="1.25" stroke-dasharray="3 2"/>
+  <text x="14" y="131.0" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#111827">+120 min</text>
+  <text x="14" y="146.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">Target 80% (±5 band)</text>
+  <line x1="202.9" y1="133.0" x2="362.2" y2="133.0" stroke="#9ca3af" stroke-width="2"/>
+  <circle cx="202.9" cy="133.0" r="5.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="362.2" cy="133.0" r="5.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="202.9" y="123.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#b91c1c">72.3%</text>
+  <text x="362.2" y="123.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#0f766e">88.7%</text>
+  <text x="490" y="131.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#b91c1c">Gap 16.4 pts</text>
+  <text x="490" y="146.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">Width 57.9 mg/dL</text>
+  <rect x="326.3" y="177.0" width="97.1" height="36" fill="#111827" fill-opacity="0.035"/>
+  <line x1="374.9" y1="175.0" x2="374.9" y2="215.0" stroke="#111827" stroke-width="1.25" stroke-dasharray="3 2"/>
+  <text x="14" y="193.0" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#111827">+120 min</text>
+  <text x="14" y="208.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">Target 90% (±5 band)</text>
+  <line x1="323.4" y1="195.0" x2="430.2" y2="195.0" stroke="#9ca3af" stroke-width="2"/>
+  <circle cx="323.4" cy="195.0" r="5.5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="430.2" cy="195.0" r="5.5" fill="#0f766e" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="323.4" y="185.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#b91c1c">84.7%</text>
+  <text x="430.2" y="185.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="500" fill="#0f766e">95.7%</text>
+  <text x="490" y="193.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#b91c1c">Gap 11.0 pts</text>
+  <text x="490" y="208.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">Width 83.7 mg/dL</text>
+  <line x1="132" y1="230" x2="472" y2="230" stroke="#9ca3af" stroke-width="1"/>
+  <text x="302.0" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Empirical coverage (%)</text>
+</svg>
+        </div>
+      </div>
+
+      <aside class="detail-rail">
+        <div class="rail-section">
+          <div class="rail-title">AI-READI cohort · ≈$0.10 Azure VM</div>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th>Subgroup</th>
+                <th class="num">Subjects</th>
+                <th class="num">Anchors</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+        <tr>
+          <td>T2D</td>
+          <td class="num mono">1,737</td>
+          <td class="num mono">311,757</td>
+        </tr>
+        <tr>
+          <td>Prediabetes</td>
+          <td class="num mono">1,036</td>
+          <td class="num mono">187,401</td>
+        </tr>
+        <tr>
+          <td>Healthy</td>
+          <td class="num mono">1,152</td>
+          <td class="num mono">208,900</td>
+        </tr>
+              <tr class="total-row">
+                <td>Total</td>
+                <td class="num mono">3,925</td>
+                <td class="num mono">708,058</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">Horizon rule (EXP-047)</div>
+          <p class="rail-copy">GBDT outperformed Ridge at every horizon including +30 min: <span class="mono">11.03</span> vs <span class="mono">11.50</span> mg/dL (Δ <span class="mono">+0.474</span>, 95% CI <span class="mono">[0.448, 0.500]</span>).</p>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">Decision</div>
+          <p class="rail-copy">Aggregate nominal coverage hides systematic cohort unfairness — per-cohort calibration is required.</p>
+        </div>
+      </aside>
+    </div>
+
+    <div class="surface-block" style="margin-top:20px">
+      <div class="block-head">
+        <div>
+          <div class="block-title">Ambient personalization across all cohorts (EXP-046)</div>
+          <div class="block-sub">All 9/9 cohort × horizon cells statistically significant (A1 − A0 negative means 48h personal stats reduce ambient MAE).</div>
+        </div>
+        <span class="tag tag-accent">9/9 significant</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Horizon</th>
+              <th>Cohort</th>
+              <th class="num">Persistence</th>
+              <th class="num">A0 (global)</th>
+              <th class="num">A1 (+48h stats)</th>
+              <th class="num">Δ (A1 − A0)</th>
+              <th class="num">95% CI</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr>
+          <td>+30 min</td>
+          <td>T2D</td>
+          <td class="num mono">13.22</td>
+          <td class="num mono">12.28</td>
+          <td class="num mono emph">12.11</td>
+          <td class="num mono delta-accent">−0.172</td>
+          <td class="num mono muted">[-0.197, -0.148]</td>
+        </tr>
+        <tr>
+          <td>+30 min</td>
+          <td>Prediabetes</td>
+          <td class="num mono">11.43</td>
+          <td class="num mono">10.51</td>
+          <td class="num mono emph">10.38</td>
+          <td class="num mono delta-accent">−0.130</td>
+          <td class="num mono muted">[-0.159, -0.101]</td>
+        </tr>
+        <tr>
+          <td>+30 min</td>
+          <td>Healthy</td>
+          <td class="num mono">11.15</td>
+          <td class="num mono">10.08</td>
+          <td class="num mono emph">9.99</td>
+          <td class="num mono delta-accent">−0.091</td>
+          <td class="num mono muted">[-0.116, -0.066]</td>
+        </tr>
+        <tr>
+          <td>+60 min</td>
+          <td>T2D</td>
+          <td class="num mono">19.81</td>
+          <td class="num mono">18.45</td>
+          <td class="num mono emph">17.86</td>
+          <td class="num mono delta-accent">−0.585</td>
+          <td class="num mono muted">[-0.645, -0.525]</td>
+        </tr>
+        <tr>
+          <td>+60 min</td>
+          <td>Prediabetes</td>
+          <td class="num mono">15.73</td>
+          <td class="num mono">14.18</td>
+          <td class="num mono emph">13.86</td>
+          <td class="num mono delta-accent">−0.322</td>
+          <td class="num mono muted">[-0.383, -0.259]</td>
+        </tr>
+        <tr>
+          <td>+60 min</td>
+          <td>Healthy</td>
+          <td class="num mono">14.43</td>
+          <td class="num mono">12.67</td>
+          <td class="num mono emph">12.47</td>
+          <td class="num mono delta-accent">−0.192</td>
+          <td class="num mono muted">[-0.239, -0.145]</td>
+        </tr>
+        <tr>
+          <td>+120 min</td>
+          <td>T2D</td>
+          <td class="num mono">27.18</td>
+          <td class="num mono">24.37</td>
+          <td class="num mono emph">22.99</td>
+          <td class="num mono delta-accent">−1.387</td>
+          <td class="num mono muted">[-1.507, -1.266]</td>
+        </tr>
+        <tr>
+          <td>+120 min</td>
+          <td>Prediabetes</td>
+          <td class="num mono">19.73</td>
+          <td class="num mono">16.60</td>
+          <td class="num mono emph">16.02</td>
+          <td class="num mono delta-accent">−0.578</td>
+          <td class="num mono muted">[-0.683, -0.471]</td>
+        </tr>
+        <tr>
+          <td>+120 min</td>
+          <td>Healthy</td>
+          <td class="num mono">17.24</td>
+          <td class="num mono">14.23</td>
+          <td class="num mono emph">13.93</td>
+          <td class="num mono delta-accent">−0.304</td>
+          <td class="num mono muted">[-0.376, -0.232]</td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-rag" aria-labelledby="tab-rag">
+        
+    <div class="tab-lead">
+      <div>
+        <h3>Multilingual RAG Reranking &amp; Latency</h3>
+        <p>180 questions (60 EN · 60 UR · 60) over a 105-entry corpus (Lab-extended grades).</p>
+      </div>
+      <div class="exp-tags"><span class="exp-tag">EXP-040</span> <span class="exp-tag">EXP-040 top-k follow-up</span></div>
+    </div>
+
+    <div class="split-wide-narrow">
+      <div class="surface-block">
+        <div class="block-head">
+          <div>
+            <div class="block-title">Pooled Recall@5 against the shipped hybrid baseline</div>
+            <div class="block-sub">Nemotron-3.5-Rerank-1B top-20 reached nDCG@5 74.79% vs 67.75% shipped (exact-answer R@5 80.12% vs 71.69%).</div>
+          </div>
+        </div>
+        <div class="chart-frame">
+          <svg viewBox="0 0 588 280" class="svg-chart" role="img" aria-label="EXP-040 multilingual pooled Recall@5 comparison">
+  <text x="12" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Retriever / reranker</text>
+  <text x="236" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Pooled Recall@5 (180 questions)</text>
+  <text x="514" y="18" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Score</text>
+  <line x1="10" y1="28" x2="578" y2="28" stroke="#d5dae1" stroke-width="1"/>
+  <line x1="236.0" y1="28" x2="236.0" y2="242" stroke="#eceff3" stroke-width="1"/><text x="236.0" y="258" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">40%</text><line x1="283.1" y1="28" x2="283.1" y2="242" stroke="#eceff3" stroke-width="1"/><text x="283.1" y="258" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">45%</text><line x1="330.3" y1="28" x2="330.3" y2="242" stroke="#eceff3" stroke-width="1"/><text x="330.3" y="258" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">50%</text><line x1="377.4" y1="28" x2="377.4" y2="242" stroke="#eceff3" stroke-width="1"/><text x="377.4" y="258" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">55%</text><line x1="424.6" y1="28" x2="424.6" y2="242" stroke="#eceff3" stroke-width="1"/><text x="424.6" y="258" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">60%</text><line x1="471.7" y1="28" x2="471.7" y2="242" stroke="#eceff3" stroke-width="1"/><text x="471.7" y="258" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">65%</text>
+  
+  <text x="12" y="55.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Nemotron 1B (top-20)</text>
+  <rect x="236.0" y="45.0" width="192.2" height="12" rx="2" fill="#0f766e" opacity="0.92"/>
+  <text x="514" y="55.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">60.39%</text>
+  <text x="12" y="89.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#111827">Nemotron 1B (top-10)</text>
+  <rect x="236.0" y="79.0" width="182.2" height="12" rx="2" fill="#0f766e" opacity="0.78"/>
+  <text x="514" y="89.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">59.32%</text>
+  <text x="12" y="123.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Shipped hybrid baseline</text>
+  <rect x="236.0" y="113.0" width="137.8" height="12" rx="2" fill="#111827" opacity="0.92"/>
+  <text x="514" y="123.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">54.62%</text>
+  <text x="12" y="157.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#111827">Nemotron 1B (top-5)</text>
+  <rect x="236.0" y="147.0" width="137.8" height="12" rx="2" fill="#9ca3af" opacity="0.78"/>
+  <text x="514" y="157.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">54.62%</text>
+  <text x="12" y="191.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#111827">Qwen3-0.6B untrained (top-20)</text>
+  <rect x="236.0" y="181.0" width="90.9" height="12" rx="2" fill="#b91c1c" opacity="0.78"/>
+  <text x="514" y="191.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">49.64%</text>
+  <text x="12" y="225.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="400" fill="#111827">Mavkif mT5 (top-20)</text>
+  <rect x="236.0" y="215.0" width="56.9" height="12" rx="2" fill="#b91c1c" opacity="0.78"/>
+  <text x="514" y="225.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="500" fill="#111827">46.03%</text>
+  <line x1="373.8" y1="28" x2="373.8" y2="242" stroke="#111827" stroke-width="1.15" stroke-dasharray="3 3"/>
+  <text x="373.8" y="274" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" fill="#374151">Shipped 54.62%</text>
+  <line x1="236" y1="242" x2="500" y2="242" stroke="#9ca3af" stroke-width="1"/>
+</svg>
+        </div>
+        <div class="table-scroll" style="margin-top:20px">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th class="num">Pooled</th>
+                <th class="num">EN</th>
+                <th class="num">UR</th>
+                <th class="num">RU</th>
+                <th class="num">Δ vs shipped</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+        <tr>
+          <td>
+            <div class="cell-primary">Nemotron-3.5-Rerank-1B (top-20)</div>
+            <div class="cell-sub">~19s/query CPU (1.046 s/pair × 18.13 avg pairs)</div>
+          </td>
+          <td class="num mono emph">60.39%</td>
+          <td class="num mono">66.30%</td>
+          <td class="num mono">58.99%</td>
+          <td class="num mono">55.88%</td>
+          <td class="num mono delta-accent">+5.8 pts<div class="cell-sub"> [3.3, 8.3]</div></td>
+          <td><span class="tag tag-warn">Lab-only (latency)</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cell-primary">Nemotron-3.5-Rerank-1B (top-10)</div>
+            <div class="cell-sub">~10s/query CPU estimate</div>
+          </td>
+          <td class="num mono emph">59.32%</td>
+          <td class="num mono">65.98%</td>
+          <td class="num mono">57.61%</td>
+          <td class="num mono">54.37%</td>
+          <td class="num mono delta-accent">+4.7 pts<div class="cell-sub"></div></td>
+          <td><span class="tag tag-warn">Lab-only (latency)</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cell-primary">Shipped hybrid (MiniLM + BM25 + TF-IDF)</div>
+            <div class="cell-sub">Production baseline</div>
+          </td>
+          <td class="num mono emph">54.62%</td>
+          <td class="num mono">60.92%</td>
+          <td class="num mono">52.11%</td>
+          <td class="num mono">50.83%</td>
+          <td class="num mono muted">—<div class="cell-sub"></div></td>
+          <td><span class="tag tag-accent">Shipped</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cell-primary">Nemotron-3.5-Rerank-1B (top-5)</div>
+            <div class="cell-sub">Pure reorder of top-5</div>
+          </td>
+          <td class="num mono emph">54.62%</td>
+          <td class="num mono">—</td>
+          <td class="num mono">—</td>
+          <td class="num mono">—</td>
+          <td class="num mono muted">—<div class="cell-sub"></div></td>
+          <td><span class="tag tag-muted">Neutral</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cell-primary">Qwen3-0.6B untrained (top-20)</div>
+            <div class="cell-sub">Evaluated offline</div>
+          </td>
+          <td class="num mono emph">49.64%</td>
+          <td class="num mono">59.99%</td>
+          <td class="num mono">46.74%</td>
+          <td class="num mono">42.20%</td>
+          <td class="num mono delta-bad">−5.0 pts<div class="cell-sub"> [-8.7, -1.3]</div></td>
+          <td><span class="tag tag-bad">Rejected</span></td>
+        </tr>
+        <tr>
+          <td>
+            <div class="cell-primary">Mavkif mT5 reranker (top-20)</div>
+            <div class="cell-sub">Evaluated offline</div>
+          </td>
+          <td class="num mono emph">46.03%</td>
+          <td class="num mono">51.33%</td>
+          <td class="num mono">42.02%</td>
+          <td class="num mono">44.74%</td>
+          <td class="num mono delta-bad">−8.6 pts<div class="cell-sub"> [-13.3, -4.1]</div></td>
+          <td><span class="tag tag-bad">Rejected</span></td>
+        </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="detail-rail">
+        <div class="rail-section">
+          <div class="rail-title">Top-20 vs shipped win / tie / loss</div>
+          <div class="wtl-legend">
+            <span><i class="swatch swatch-accent"></i>Improved</span>
+            <span><i class="swatch swatch-tie"></i>Same</span>
+            <span><i class="swatch swatch-bad"></i>Regressed</span>
+          </div>
+          <div class="wtl-stack">
+            
+        <div class="wtl-item">
+          <div class="wtl-meta">
+            <span class="wtl-lang">English</span>
+            <span class="mono muted">n=60</span>
+          </div>
+          <div class="wtl-track" aria-label="English: 20 improved, 32 unchanged, 8 regressed">
+            <span class="wtl-win" style="width:33.33%"></span>
+            <span class="wtl-tie" style="width:53.33%"></span>
+            <span class="wtl-loss" style="width:13.33%"></span>
+          </div>
+          <div class="wtl-nums mono">
+            <span class="accent-text">+20</span>
+            <span class="muted">32</span>
+            <span class="bad-text">−8</span>
+          </div>
+        </div>
+        <div class="wtl-item">
+          <div class="wtl-meta">
+            <span class="wtl-lang">Urdu</span>
+            <span class="mono muted">n=60</span>
+          </div>
+          <div class="wtl-track" aria-label="Urdu: 15 improved, 41 unchanged, 4 regressed">
+            <span class="wtl-win" style="width:25.00%"></span>
+            <span class="wtl-tie" style="width:68.33%"></span>
+            <span class="wtl-loss" style="width:6.67%"></span>
+          </div>
+          <div class="wtl-nums mono">
+            <span class="accent-text">+15</span>
+            <span class="muted">41</span>
+            <span class="bad-text">−4</span>
+          </div>
+        </div>
+        <div class="wtl-item">
+          <div class="wtl-meta">
+            <span class="wtl-lang">Roman Urdu</span>
+            <span class="mono muted">n=60</span>
+          </div>
+          <div class="wtl-track" aria-label="Roman Urdu: 14 improved, 42 unchanged, 4 regressed">
+            <span class="wtl-win" style="width:23.33%"></span>
+            <span class="wtl-tie" style="width:70.00%"></span>
+            <span class="wtl-loss" style="width:6.67%"></span>
+          </div>
+          <div class="wtl-nums mono">
+            <span class="accent-text">+14</span>
+            <span class="muted">42</span>
+            <span class="bad-text">−4</span>
+          </div>
+        </div>
+        <div class="wtl-item">
+          <div class="wtl-meta">
+            <span class="wtl-lang">Pooled</span>
+            <span class="mono muted">n=180</span>
+          </div>
+          <div class="wtl-track" aria-label="Pooled: 49 improved, 115 unchanged, 16 regressed">
+            <span class="wtl-win" style="width:27.22%"></span>
+            <span class="wtl-tie" style="width:63.89%"></span>
+            <span class="wtl-loss" style="width:8.89%"></span>
+          </div>
+          <div class="wtl-nums mono">
+            <span class="accent-text">+49</span>
+            <span class="muted">115</span>
+            <span class="bad-text">−16</span>
+          </div>
+        </div>
+          </div>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">Why it stays offline</div>
+          <p class="rail-copy">CPU reranker throughput measured <span class="mono">1.046 s/pair × 18.13</span> average pairs (<span class="mono">~19s/query</span>; <span class="mono">~10s/query</span> at top-10). Even with +5.8 pts pooled Recall@5, it regressed 16 queries and exceeded interactive chat budgets.</p>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">Caveats</div>
+          <ul class="clean-list"><li>Measures retrieval Recall@5 ≥ 1 and nDCG@5 only — not downstream answer factual correctness.</li><li>Roman Urdu gain on the smaller lab-only-graded subset was inconclusive (+1.5 pts [−5.7, +8.9]).</li><li>Kept out of the live chat path due to ~19s/query CPU latency (1.046 s/pair × 18.13 avg pairs).</li></ul>
+        </div>
+      </aside>
+    </div>
+    
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-vision" aria-labelledby="tab-vision">
+        
+    <div class="tab-lead">
+      <div>
+        <h3>Pakistani Dish Vision &amp; License Governance</h3>
+        <p>Frozen CLIP linear probe evaluated against zero-shot baselines and an open-weights model claiming 87.5% accuracy.</p>
+      </div>
+      <div class="exp-tags"><span class="exp-tag">EXP-004</span> <span class="exp-tag">EXP-021</span> <span class="exp-tag">EXP-022</span></div>
+    </div>
+
+    <div class="split-wide-narrow">
+      <div class="surface-block">
+        <div class="block-head">
+          <div>
+            <div class="block-title">Top-1 and Top-5 accuracy across SMF splits</div>
+            <div class="block-sub">Paired top-5 gain vs ViT-B/32 zero-shot on Pool T: +13.6 pts [11.7, 15.8].</div>
+          </div>
+          <span class="tag tag-warn">Lab-only weights</span>
+        </div>
+        <div class="chart-frame">
+          <svg viewBox="0 0 576 382" class="svg-chart" role="img" aria-label="Pakistani dish vision Top-1 and Top-5 accuracy benchmark">
+  <rect x="196" y="12" width="12" height="6.5" rx="1.5" fill="#0f766e"/>
+  <text x="213" y="19" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#374151">Top-1</text>
+  <rect x="260" y="12" width="12" height="6.5" rx="1.5" fill="#a7d3ce"/>
+  <text x="277" y="19" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#374151">Top-5</text>
+  <text x="484" y="19" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" fill="#6b7280">Top-1 / Top-5</text>
+  <line x1="196.0" y1="38" x2="196.0" y2="350" stroke="#eceff3" stroke-width="1"/><text x="196.0" y="366" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">0%</text><line x1="265.0" y1="38" x2="265.0" y2="350" stroke="#eceff3" stroke-width="1"/><text x="265.0" y="366" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">25%</text><line x1="334.0" y1="38" x2="334.0" y2="350" stroke="#eceff3" stroke-width="1"/><text x="334.0" y="366" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">50%</text><line x1="403.0" y1="38" x2="403.0" y2="350" stroke="#eceff3" stroke-width="1"/><text x="403.0" y="366" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">75%</text><line x1="472.0" y1="38" x2="472.0" y2="350" stroke="#eceff3" stroke-width="1"/><text x="472.0" y="366" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#6b7280">100%</text>
+  <text x="12" y="32" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#4b5563">Pool T · 1,466 images · 54 classes</text>
+  <text x="12" y="69.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="500" fill="#111827">CLIP frozen + linear head</text>
+  <rect x="196" y="57.0" width="258.9" height="6.5" rx="2" fill="#a7d3ce"/>
+  <rect x="196" y="65.5" width="195.4" height="6.5" rx="2" fill="#0f766e"/>
+  <text x="484" y="69.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">70.8% <tspan fill="#6b7280">/ 93.8%</tspan></text>
+  <text x="12" y="103.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#111827">CLIP ViT-L/14 zero-shot</text>
+  <rect x="196" y="91.0" width="242.9" height="6.5" rx="2" fill="#cbd5e1"/>
+  <rect x="196" y="99.5" width="162.6" height="6.5" rx="2" fill="#4b5563"/>
+  <text x="484" y="103.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">58.9% <tspan fill="#6b7280">/ 88.0%</tspan></text>
+  <text x="12" y="137.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#111827">CLIP ViT-B/32 zero-shot</text>
+  <rect x="196" y="125.0" width="221.4" height="6.5" rx="2" fill="#cbd5e1"/>
+  <rect x="196" y="133.5" width="133.6" height="6.5" rx="2" fill="#4b5563"/>
+  <text x="484" y="137.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">48.4% <tspan fill="#6b7280">/ 80.2%</tspan></text><line x1="10" y1="165.0" x2="566" y2="165.0" stroke="#d5dae1" stroke-width="1"/><text x="12" y="179.0" font-family="system-ui, -apple-system, sans-serif" font-size="10.5" font-weight="500" fill="#4b5563">Common 15-class · n=414 (vs GlycoCare+ claim)</text>
+  <text x="12" y="197.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="500" fill="#111827">CLIP frozen + linear head</text>
+  <rect x="196" y="185.0" width="253.9" height="6.5" rx="2" fill="#a7d3ce"/>
+  <rect x="196" y="193.5" width="202.0" height="6.5" rx="2" fill="#0f766e"/>
+  <text x="484" y="197.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">73.2% <tspan fill="#6b7280">/ 92.0%</tspan></text>
+  <text x="12" y="231.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#111827">CLIP ViT-L/14 zero-shot</text>
+  <rect x="196" y="219.0" width="244.0" height="6.5" rx="2" fill="#cbd5e1"/>
+  <rect x="196" y="227.5" width="170.0" height="6.5" rx="2" fill="#4b5563"/>
+  <text x="484" y="231.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">61.6% <tspan fill="#6b7280">/ 88.4%</tspan></text>
+  <text x="12" y="265.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#111827">dima806 ViT</text>
+  <rect x="196" y="253.0" width="226.6" height="6.5" rx="2" fill="#cbd5e1"/>
+  <rect x="196" y="261.5" width="152.6" height="6.5" rx="2" fill="#4b5563"/>
+  <text x="484" y="265.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">55.3% <tspan fill="#6b7280">/ 82.1%</tspan></text>
+  <text x="12" y="299.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="400" fill="#111827">CLIP ViT-B/32 zero-shot</text>
+  <rect x="196" y="287.0" width="224.7" height="6.5" rx="2" fill="#cbd5e1"/>
+  <rect x="196" y="295.5" width="139.9" height="6.5" rx="2" fill="#4b5563"/>
+  <text x="484" y="299.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">50.7% <tspan fill="#6b7280">/ 81.4%</tspan></text>
+  <text x="12" y="333.0" font-family="system-ui, -apple-system, sans-serif" font-size="11.2" font-weight="500" fill="#111827">GlycoCare+ (open-weights)</text>
+  <rect x="196" y="321.0" width="202.0" height="6.5" rx="2" fill="#e9bcbc"/>
+  <rect x="196" y="329.5" width="125.3" height="6.5" rx="2" fill="#b91c1c"/>
+  <text x="484" y="333.0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.2" fill="#111827">45.4% <tspan fill="#6b7280">/ 73.2%</tspan></text><line x1="437.5" y1="170.0" x2="437.5" y2="350.0" stroke="#b91c1c" stroke-width="1.15" stroke-dasharray="3 2"/><text x="437.5" y="166.0" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.2" fill="#b91c1c">Claimed 87.5%</text>
+  <line x1="196" y1="350" x2="472" y2="350" stroke="#9ca3af" stroke-width="1"/>
+</svg>
+        </div>
+      </div>
+
+      <aside class="detail-rail">
+        <div class="rail-section">
+          <div class="rail-title">Open-weights claim check</div>
+          <div class="ledger-row">
+            <span class="ledger-key">GlycoCare+ claimed accuracy</span>
+            <span class="ledger-val mono">87.5%</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">Observed on common 15-class (n=414)</span>
+            <span class="ledger-val mono bad-text">45.4%</span>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-key">Observed on SMF (2,699 images)</span>
+            <span class="ledger-val mono bad-text">43.4%</span>
+          </div>
+          <p class="rail-copy" style="margin-top:8px">The published 87.5% accuracy did not hold on held-out SMF images. The trained CLIP linear head reached 73.2% top-1 on the same 15-class subset.</p>
+        </div>
+        <div class="rail-section">
+          <div class="rail-title">License and data limits</div>
+          <ul class="clean-list"><li>Lab-only: SMF dataset license prohibits redistributing trained weights.</li><li>Scraped web food photography does not reflect real household smartphone lighting, angles, or mixed plates.</li></ul>
+        </div>
+      </aside>
+    </div>
+    
+      </div>
+    </section>
+
+    <section class="section" id="failures">
+      <div class="section-head">
+        <h2>Failure log and decisions</h2>
+        <p>Five results that blocked deployment, narrowed scope, or closed an entire track on evidence.</p>
+      </div>
+      <div class="postmortem-ledger">
+        
+        <article class="postmortem-row">
+          <div class="pm-index mono">01</div>
+          <div class="pm-meta">
+            <span class="exp-tag">EXP-040</span>
+            <span class="pm-severity">Deployment Gate</span>
+          </div>
+          <div class="pm-body">
+            <h3>16 Multilingual Retrieval Regressions</h3>
+            <p>Even the winning Nemotron-3.5-Rerank-1B (top-20) reranker regressed 16 of 180 questions (8 EN, 4 UR, 4 RU) relative to the shipped hybrid retriever.</p>
+            <div class="pm-decision"><span>Decision:</span> Kept unshipped pending independent human relevance judgments and lower-latency serving hardware.</div>
+          </div>
+          <div class="pm-metric mono">16 / 180 regressed</div>
+        </article>
+        <article class="postmortem-row">
+          <div class="pm-index mono">02</div>
+          <div class="pm-meta">
+            <span class="exp-tag">EXP-040</span>
+            <span class="pm-severity">Infra Constraint</span>
+          </div>
+          <div class="pm-body">
+            <h3>CPU Latency Bottleneck</h3>
+            <p>Measured reranker throughput was 1.046 s/pair × 18.13 average candidate pairs (≈19s/query on CPU; ≈10s/query at top-10), violating interactive chat budgets.</p>
+            <div class="pm-decision"><span>Decision:</span> Kept out of the production chat path until GPU/quantized reranking is justified.</div>
+          </div>
+          <div class="pm-metric mono">~19s / query CPU</div>
+        </article>
+        <article class="postmortem-row">
+          <div class="pm-index mono">03</div>
+          <div class="pm-meta">
+            <span class="exp-tag">EXP-047</span>
+            <span class="pm-severity">Clinical Fairness</span>
+          </div>
+          <div class="pm-body">
+            <h3>T2D Conformal Undercoverage</h3>
+            <p>Aggregate split-conformal coverage looked calibrated (80.0–80.4%), but at +120 min T2D hit 72.3% while healthy subjects reached 88.7% (6/24 cells outside ±5 pts).</p>
+            <div class="pm-decision"><span>Decision:</span> Reject pooled calibration — mandate per-cohort conformal calibration before surfacing intervals.</div>
+          </div>
+          <div class="pm-metric mono">72.3% vs 88.7% @ 80%</div>
+        </article>
+        <article class="postmortem-row">
+          <div class="pm-index mono">04</div>
+          <div class="pm-meta">
+            <span class="exp-tag">EXP-008</span>
+            <span class="pm-severity">Data Pipeline</span>
+          </div>
+          <div class="pm-body">
+            <h3>60-min Pre-Meal Gap Cliff</h3>
+            <p>A contiguous 60-min CGM dropout ending at meal start caused 100% window attrition — a binary cliff failure rather than gradual accuracy degradation.</p>
+            <div class="pm-decision"><span>Decision:</span> Surface explicit missingness gates and refuse silent imputation across pre-meal windows.</div>
+          </div>
+          <div class="pm-metric mono">100% window attrition</div>
+        </article>
+        <article class="postmortem-row">
+          <div class="pm-index mono">05</div>
+          <div class="pm-meta">
+            <span class="exp-tag">EXP-016</span>
+            <span class="pm-severity">Closed Track</span>
+          </div>
+          <div class="pm-body">
+            <h3>Monocular Depth Portion Failure</h3>
+            <p>Three monocular depth model families × two formulations failed the ≤20% MAPE acceptance bar (palao MAPE ranged 59.4–73.7%).</p>
+            <div class="pm-decision"><span>Decision:</span> Closed vision-based portion estimation on evidence instead of shipping unreliable calorie guesses.</div>
+          </div>
+          <div class="pm-metric mono">59.4–73.7% palao MAPE</div>
+        </article>
+      </div>
+    </section>
+
+    
+    <section class="section" id="synthetic-demo">
+      <div class="section-head">
+        <h2>Reproducible synthetic harness</h2>
+        <p>Zero patient data required. The harness runs strict LOPO evaluation, pooled vs per-cohort split-conformal calibration, and multilingual retrieval ranking metrics in under 10 seconds.</p>
+      </div>
+      <div class="cli-strip">
+        <code id="demo-cmd">python scripts/run_synthetic_demo.py</code>
+        <button type="button" class="btn-copy" id="copy-btn" aria-live="polite">Copy command</button>
+      </div>
+      
+        <div class="demo-ledger">
+          <div class="demo-cell">
+            <div class="demo-label">Synthetic LOPO MAE (36 subjects, 576 windows)</div>
+            <div class="demo-fig mono">15.32 → 12.51 mg/dL</div>
+            <div class="demo-sub">Global GBDT to personalized GBDT (seed 42)</div>
+          </div>
+          <div class="demo-cell">
+            <div class="demo-label">T2D coverage at 80% target (split-conformal)</div>
+            <div class="demo-fig mono">58.3% → 79.7%</div>
+            <div class="demo-sub">Pooled to per-cohort calibration (max |dev| 0.217 → 0.012)</div>
+          </div>
+          <div class="demo-cell">
+            <div class="demo-label">Synthetic retrieval nDCG@5 (12 queries)</div>
+            <div class="demo-fig mono">0.610 → 0.854</div>
+            <div class="demo-sub">Δ +0.244 (95% CI [0.058, 0.426])</div>
+          </div>
+        </div>
+        <details class="json-details">
+          <summary>Inspect embedded synthetic_demo_output.json (14,519 bytes, 9.4s runtime)</summary>
+          <pre class="json-pre"><code>{
+  &quot;mode&quot;: &quot;100% synthetic reproducible demo (no patient data)&quot;,
+  &quot;seed&quot;: 42,
+  &quot;runtime_seconds&quot;: 9.404,
+  &quot;cohort_metadata&quot;: {
+    &quot;mode&quot;: &quot;100% synthetic reproducible demo (no patient data)&quot;,
+    &quot;seed&quot;: 42,
+    &quot;n_participants&quot;: 36,
+    &quot;meals_per_participant&quot;: 16,
+    &quot;total_meal_windows&quot;: 576,
+    &quot;calibration_hours&quot;: 48.0,
+    &quot;cohorts&quot;: {
+      &quot;healthy&quot;: 12,
+      &quot;prediabetes&quot;: 12,
+      &quot;t2d&quot;: 12
+    },
+    &quot;prefix_stat_names&quot;: [
+      &quot;mean&quot;,
+      &quot;std&quot;,
+      &quot;cv&quot;,
+      &quot;median&quot;,
+      &quot;p10&quot;,
+      &quot;p90&quot;,
+      &quot;iqr&quot;,
+      &quot;min&quot;,
+      &quot;max&quot;,
+      &quot;tar_180&quot;,
+      &quot;tbr_70&quot;,
+      &quot;range&quot;
+    ]
+  },
+  &quot;lopo_benchmark&quot;: {
+    &quot;protocol&quot;: &quot;strict Leave-One-Participant-Out (LOPO), equal-weight participant MAE&quot;,
+    &quot;n_participants&quot;: 36,
+    &quot;total_meal_windows&quot;: 576,
+    &quot;n_bootstrap&quot;: 2000,
+    &quot;seed&quot;: 42,
+    &quot;leakage_checks&quot;: {
+      &quot;participant_disjoint&quot;: true,
+      &quot;calibration_strictly_precedes_eval&quot;: true
+    },
+    &quot;models&quot;: {
+      &quot;persistence&quot;: {
+        &quot;mean_mae_mg_dl&quot;: 27.583142952185398,
+        &quot;std_mae_mg_dl&quot;: 10.531393724076585,
+        &quot;ci_95&quot;: [
+          24.446502038812806,
+          30.977491595879332
+        ],
+        &quot;per_cohort_mae_mg_dl&quot;: {
+          &quot;healthy&quot;: 24.86618327352255,
+          &quot;prediabetes&quot;: 20.844277311840106,
+          &quot;t2d&quot;: 37.038968271193525
+        }
+      },
+      &quot;ridge&quot;: {
+        &quot;mean_mae_mg_dl&quot;: 15.585765749775492,
+        &quot;std_mae_mg_dl&quot;: 6.712776909511421,
+        &quot;ci_95&quot;: [
+          13.520919255742417,
+          17.890879486082465
+        ],
+        &quot;per_cohort_mae_mg_dl&quot;: {
+          &quot;healthy&quot;: 11.520642400327434,
+          &quot;prediabetes&quot;: 12.58160967093388,
+          &quot;t2d&quot;: 22.655045178065155
+        }
+      },
+      &quot;global_gbdt&quot;: {
+        &quot;mean_mae_mg_dl&quot;: 15.32278140594993,
+        &quot;std_mae_mg_dl&quot;: 7.654382759571782,
+        &quot;ci_95&quot;: [
+          12.910017970807075,
+          17.920834136320472
+        ],
+        &quot;per_cohort_mae_mg_dl&quot;: {
+          &quot;healthy&quot;: 8.251055897257174,
+          &quot;prediabetes&quot;: 13.269048562129328,
+          &quot;t2d&quot;: 24.448239758463288
+        }
+      },
+      &quot;personalized_gbdt&quot;: {
+        &quot;mean_mae_mg_dl&quot;: 12.509337178248805,
+        &quot;std_mae_mg_dl&quot;: 6.0695712307299425,
+        &quot;ci_95&quot;: [
+          10.561253698109585,
+          14.526867910546416
+        ],
+        &quot;per_cohort_mae_mg_dl&quot;: {
+          &quot;healthy&quot;: 6.552566261473571,
+          &quot;prediabetes&quot;: 11.230635956862558,
+          &quot;t2d&quot;: 19.744809316410283
+        }
+      }
+    },
+    &quot;contrasts&quot;: [
+      {
+        &quot;contrast&quot;: &quot;personalized_gbdt - global_gbdt&quot;,
+        &quot;mean_diff_mg_dl&quot;: -2.8134442277011242,
+        &quot;ci_95&quot;: [
+          -4.067441831039367,
+          -1.6244396200204985
+        ],
+        &quot;n_participants&quot;: 36,
+        &quot;improved&quot;: 26,
+        &quot;same&quot;: 0,
+        &quot;regressed&quot;: 10
+      },
+      {
+        &quot;contrast&quot;: &quot;personalized_gbdt - ridge&quot;,
+        &quot;mean_diff_mg_dl&quot;: -3.0764285715266846,
+        &quot;ci_95&quot;: [
+          -4.637185316832173,
+          -1.5988210392534585
+        ],
+        &quot;n_participants&quot;: 36,
+        &quot;improved&quot;: 27,
+        &quot;same&quot;: 0,
+        &quot;regressed&quot;: 9
+      },
+      {
+        &quot;contrast&quot;: &quot;personalized_gbdt - persistence&quot;,
+        &quot;mean_diff_mg_dl&quot;: -15.073805773936591,
+        &quot;ci_95&quot;: [
+          -18.04476056148138,
+          -12.332387546825592
+        ],
+        &quot;n_participants&quot;: 36,
+        &quot;improved&quot;: 36,
+        &quot;same&quot;: 0,
+        &quot;regressed&quot;: 0
+      }
+    ]
+  },
+  &quot;conformal_fairness&quot;: {
+    &quot;protocol&quot;: &quot;subject-disjoint LOPO split-conformal, finite-sample quantile&quot;,
+    &quot;subject_disjoint&quot;: true,
+    &quot;cohorts&quot;: [
+      &quot;healthy&quot;,
+      &quot;prediabetes&quot;,
+      &quot;t2d&quot;
+    ],
+    &quot;alphas&quot;: [
+      0.2,
+      0.1
+    ],
+    &quot;results&quot;: {
+      &quot;alpha_0.20&quot;: {
+        &quot;alpha&quot;: 0.2,
+        &quot;target_coverage&quot;: 0.8,
+        &quot;pooled&quot;: {
+          &quot;overall_coverage&quot;: 0.796875,
+          &quot;overall_deviation&quot;: -0.0031250000000000444,
+          &quot;mean_width_mg_dl&quot;: 38.5401198746841,
+          &quot;max_abs_deviation&quot;: 0.21666666666666667,
+          &quot;cohorts&quot;: {
+            &quot;healthy&quot;: {
+              &quot;coverage&quot;: 0.984375,
+              &quot;deviation_from_target&quot;: 0.18437499999999996,
+              &quot;mean_width_mg_dl&quot;: 39.12274074571901,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;prediabetes&quot;: {
+              &quot;coverage&quot;: 0.8229166666666666,
+              &quot;deviation_from_target&quot;: 0.022916666666666585,
+              &quot;mean_width_mg_dl&quot;: 38.562526474186434,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;t2d&quot;: {
+              &quot;coverage&quot;: 0.5833333333333334,
+              &quot;deviation_from_target&quot;: -0.21666666666666667,
+              &quot;mean_width_mg_dl&quot;: 37.93509240414684,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            }
+          }
+        },
+        &quot;per_cohort&quot;: {
+          &quot;overall_coverage&quot;: 0.8038194444444444,
+          &quot;overall_deviation&quot;: 0.0038194444444443754,
+          &quot;mean_width_mg_dl&quot;: 41.20449725966375,
+          &quot;max_abs_deviation&quot;: 0.012499999999999956,
+          &quot;cohorts&quot;: {
+            &quot;healthy&quot;: {
+              &quot;coverage&quot;: 0.8020833333333334,
+              &quot;deviation_from_target&quot;: 0.002083333333333326,
+              &quot;mean_width_mg_dl&quot;: 21.864849744993105,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;prediabetes&quot;: {
+              &quot;coverage&quot;: 0.8125,
+              &quot;deviation_from_target&quot;: 0.012499999999999956,
+              &quot;mean_width_mg_dl&quot;: 36.78293883539439,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;t2d&quot;: {
+              &quot;coverage&quot;: 0.796875,
+              &quot;deviation_from_target&quot;: -0.0031250000000000444,
+              &quot;mean_width_mg_dl&quot;: 64.96570319860378,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            }
+          }
+        },
+        &quot;fairness_delta&quot;: {
+          &quot;pooled_max_abs_deviation&quot;: 0.21666666666666667,
+          &quot;per_cohort_max_abs_deviation&quot;: 0.012499999999999956,
+          &quot;max_abs_deviation_reduction&quot;: 0.20416666666666672,
+          &quot;cohort_gaps&quot;: {
+            &quot;healthy&quot;: {
+              &quot;pooled_coverage&quot;: 0.984375,
+              &quot;per_cohort_coverage&quot;: 0.8020833333333334,
+              &quot;pooled_abs_gap&quot;: 0.18437499999999996,
+              &quot;per_cohort_abs_gap&quot;: 0.002083333333333326
+            },
+            &quot;prediabetes&quot;: {
+              &quot;pooled_coverage&quot;: 0.8229166666666666,
+              &quot;per_cohort_coverage&quot;: 0.8125,
+              &quot;pooled_abs_gap&quot;: 0.022916666666666585,
+              &quot;per_cohort_abs_gap&quot;: 0.012499999999999956
+            },
+            &quot;t2d&quot;: {
+              &quot;pooled_coverage&quot;: 0.5833333333333334,
+              &quot;per_cohort_coverage&quot;: 0.796875,
+              &quot;pooled_abs_gap&quot;: 0.21666666666666667,
+              &quot;per_cohort_abs_gap&quot;: 0.0031250000000000444
+            }
+          }
+        }
+      },
+      &quot;alpha_0.10&quot;: {
+        &quot;alpha&quot;: 0.1,
+        &quot;target_coverage&quot;: 0.9,
+        &quot;pooled&quot;: {
+          &quot;overall_coverage&quot;: 0.8993055555555556,
+          &quot;overall_deviation&quot;: -0.000694444444444442,
+          &quot;mean_width_mg_dl&quot;: 58.03508741861783,
+          &quot;max_abs_deviation&quot;: 0.14479166666666665,
+          &quot;cohorts&quot;: {
+            &quot;healthy&quot;: {
+              &quot;coverage&quot;: 1.0,
+              &quot;deviation_from_target&quot;: 0.09999999999999998,
+              &quot;mean_width_mg_dl&quot;: 58.8431205399343,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;prediabetes&quot;: {
+              &quot;coverage&quot;: 0.9427083333333334,
+              &quot;deviation_from_target&quot;: 0.04270833333333335,
+              &quot;mean_width_mg_dl&quot;: 58.43497470833234,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;t2d&quot;: {
+              &quot;coverage&quot;: 0.7552083333333334,
+              &quot;deviation_from_target&quot;: -0.14479166666666665,
+              &quot;mean_width_mg_dl&quot;: 56.82716700758679,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            }
+          }
+        },
+        &quot;per_cohort&quot;: {
+          &quot;overall_coverage&quot;: 0.9010416666666666,
+          &quot;overall_deviation&quot;: 0.0010416666666666075,
+          &quot;mean_width_mg_dl&quot;: 50.35490112704658,
+          &quot;max_abs_deviation&quot;: 0.0010416666666666075,
+          &quot;cohorts&quot;: {
+            &quot;healthy&quot;: {
+              &quot;coverage&quot;: 0.9010416666666666,
+              &quot;deviation_from_target&quot;: 0.0010416666666666075,
+              &quot;mean_width_mg_dl&quot;: 26.44557400014104,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;prediabetes&quot;: {
+              &quot;coverage&quot;: 0.9010416666666666,
+              &quot;deviation_from_target&quot;: 0.0010416666666666075,
+              &quot;mean_width_mg_dl&quot;: 46.64417837569555,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            },
+            &quot;t2d&quot;: {
+              &quot;coverage&quot;: 0.9010416666666666,
+              &quot;deviation_from_target&quot;: 0.0010416666666666075,
+              &quot;mean_width_mg_dl&quot;: 77.97495100530314,
+              &quot;n_participants&quot;: 12,
+              &quot;n_windows&quot;: 192
+            }
+          }
+        },
+        &quot;fairness_delta&quot;: {
+          &quot;pooled_max_abs_deviation&quot;: 0.14479166666666665,
+          &quot;per_cohort_max_abs_deviation&quot;: 0.0010416666666666075,
+          &quot;max_abs_deviation_reduction&quot;: 0.14375000000000004,
+          &quot;cohort_gaps&quot;: {
+            &quot;healthy&quot;: {
+              &quot;pooled_coverage&quot;: 1.0,
+              &quot;per_cohort_coverage&quot;: 0.9010416666666666,
+              &quot;pooled_abs_gap&quot;: 0.09999999999999998,
+              &quot;per_cohort_abs_gap&quot;: 0.0010416666666666075
+            },
+            &quot;prediabetes&quot;: {
+              &quot;pooled_coverage&quot;: 0.9427083333333334,
+              &quot;per_cohort_coverage&quot;: 0.9010416666666666,
+              &quot;pooled_abs_gap&quot;: 0.04270833333333335,
+              &quot;per_cohort_abs_gap&quot;: 0.0010416666666666075
+            },
+            &quot;t2d&quot;: {
+              &quot;pooled_coverage&quot;: 0.7552083333333334,
+              &quot;per_cohort_coverage&quot;: 0.9010416666666666,
+              &quot;pooled_abs_gap&quot;: 0.14479166666666665,
+              &quot;per_cohort_abs_gap&quot;: 0.0010416666666666075
+            }
+          }
+        }
+      }
+    }
+  },
+  &quot;multilingual_retrieval&quot;: {
+    &quot;n_queries&quot;: 12,
+    &quot;languages&quot;: [
+      &quot;en&quot;,
+      &quot;ru&quot;,
+      &quot;ur&quot;
+    ],
+    &quot;k&quot;: 5,
+    &quot;ndcg_at_5&quot;: {
+      &quot;n_bootstrap&quot;: 2000,
+      &quot;seed&quot;: 42,
+      &quot;pooled&quot;: {
+        &quot;n_queries&quot;: 12,
+        &quot;baseline_mean&quot;: 0.610037217509165,
+        &quot;candidate_mean&quot;: 0.8544540430548158,
+        &quot;mean_delta&quot;: 0.2444168255456508,
+        &quot;ci_95&quot;: [
+          0.05834484341247475,
+          0.425808045331361
+        ],
+        &quot;improved&quot;: 7,
+        &quot;same&quot;: 3,
+        &quot;regressed&quot;: 2
+      },
+      &quot;per_language&quot;: {
+        &quot;en&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.6285114404251979,
+          &quot;candidate_mean&quot;: 0.890927035720392,
+          &quot;mean_delta&quot;: 0.26241559529519404,
+          &quot;ci_95&quot;: [
+            0.09226756160713565,
+            0.424704592841356
+          ],
+          &quot;improved&quot;: 3,
+          &quot;same&quot;: 1,
+          &quot;regressed&quot;: 0
+        },
+        &quot;ru&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.4876402375290274,
+          &quot;candidate_mean&quot;: 0.7737175467220276,
+          &quot;mean_delta&quot;: 0.28607730919300023,
+          &quot;ci_95&quot;: [
+            -0.06546487678572871,
+            0.6376194951717291
+          ],
+          &quot;improved&quot;: 2,
+          &quot;same&quot;: 1,
+          &quot;regressed&quot;: 1
+        },
+        &quot;ur&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.7139599745732695,
+          &quot;candidate_mean&quot;: 0.8987175467220276,
+          &quot;mean_delta&quot;: 0.18475757214875813,
+          &quot;ci_95&quot;: [
+            -0.1845351232142713,
+            0.5540502675117875
+          ],
+          &quot;improved&quot;: 2,
+          &quot;same&quot;: 1,
+          &quot;regressed&quot;: 1
+        }
+      }
+    },
+    &quot;recall_at_5&quot;: {
+      &quot;n_bootstrap&quot;: 2000,
+      &quot;seed&quot;: 42,
+      &quot;pooled&quot;: {
+        &quot;n_queries&quot;: 12,
+        &quot;baseline_mean&quot;: 0.8333333333333334,
+        &quot;candidate_mean&quot;: 1.0,
+        &quot;mean_delta&quot;: 0.16666666666666666,
+        &quot;ci_95&quot;: [
+          0.0,
+          0.375
+        ],
+        &quot;improved&quot;: 3,
+        &quot;same&quot;: 9,
+        &quot;regressed&quot;: 0
+      },
+      &quot;per_language&quot;: {
+        &quot;en&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 1.0,
+          &quot;candidate_mean&quot;: 1.0,
+          &quot;mean_delta&quot;: 0.0,
+          &quot;ci_95&quot;: [
+            0.0,
+            0.0
+          ],
+          &quot;improved&quot;: 0,
+          &quot;same&quot;: 4,
+          &quot;regressed&quot;: 0
+        },
+        &quot;ru&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.625,
+          &quot;candidate_mean&quot;: 1.0,
+          &quot;mean_delta&quot;: 0.375,
+          &quot;ci_95&quot;: [
+            0.0,
+            0.75
+          ],
+          &quot;improved&quot;: 2,
+          &quot;same&quot;: 2,
+          &quot;regressed&quot;: 0
+        },
+        &quot;ur&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.875,
+          &quot;candidate_mean&quot;: 1.0,
+          &quot;mean_delta&quot;: 0.125,
+          &quot;ci_95&quot;: [
+            0.0,
+            0.375
+          ],
+          &quot;improved&quot;: 1,
+          &quot;same&quot;: 3,
+          &quot;regressed&quot;: 0
+        }
+      }
+    },
+    &quot;mrr_at_5&quot;: {
+      &quot;n_bootstrap&quot;: 2000,
+      &quot;seed&quot;: 42,
+      &quot;pooled&quot;: {
+        &quot;n_queries&quot;: 12,
+        &quot;baseline_mean&quot;: 0.5305555555555556,
+        &quot;candidate_mean&quot;: 0.8194444444444445,
+        &quot;mean_delta&quot;: 0.2888888888888889,
+        &quot;ci_95&quot;: [
+          0.055555555555555546,
+          0.5111458333333332
+        ],
+        &quot;improved&quot;: 7,
+        &quot;same&quot;: 3,
+        &quot;regressed&quot;: 2
+      },
+      &quot;per_language&quot;: {
+        &quot;en&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.5208333333333333,
+          &quot;candidate_mean&quot;: 0.875,
+          &quot;mean_delta&quot;: 0.3541666666666667,
+          &quot;ci_95&quot;: [
+            0.125,
+            0.5833333333333334
+          ],
+          &quot;improved&quot;: 3,
+          &quot;same&quot;: 1,
+          &quot;regressed&quot;: 0
+        },
+        &quot;ru&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.425,
+          &quot;candidate_mean&quot;: 0.7083333333333334,
+          &quot;mean_delta&quot;: 0.2833333333333333,
+          &quot;ci_95&quot;: [
+            -0.08333333333333334,
+            0.65
+          ],
+          &quot;improved&quot;: 2,
+          &quot;same&quot;: 1,
+          &quot;regressed&quot;: 1
+        },
+        &quot;ur&quot;: {
+          &quot;n_queries&quot;: 4,
+          &quot;baseline_mean&quot;: 0.6458333333333333,
+          &quot;candidate_mean&quot;: 0.875,
+          &quot;mean_delta&quot;: 0.22916666666666669,
+          &quot;ci_95&quot;: [
+            -0.25,
+            0.7083333333333335
+          ],
+          &quot;improved&quot;: 2,
+          &quot;same&quot;: 1,
+          &quot;regressed&quot;: 1
+        }
+      }
+    }
+  }
+}</code></pre>
+        </details>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong>Privacy and license note.</strong> Zero patient rows, zero private question text, zero credentials, and zero license-restricted model weights. All reported numbers are aggregate verified metrics from controlled offline experiments.
+      </div>
+      <div>
+        <strong>Arsalan Qasim</strong> · COMSATS University Islamabad<br>
+        <a href="https://github.com/arsalanqasim/glycotwin-eval" rel="noopener">github.com/arsalanqasim/glycotwin-eval</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+(function () {
+  var tabsWrap = document.querySelector('.tabs-wrap');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs-wrap [role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+  var indicator = document.querySelector('.tab-indicator');
+
+  function moveIndicator(tab) {
+    if (!indicator || !tabsWrap || !tab) return;
+    var wrapRect = tabsWrap.getBoundingClientRect();
+    var rect = tab.getBoundingClientRect();
+    var x = rect.left - wrapRect.left;
+    var scale = rect.width / 100;
+    indicator.style.transform = 'translateX(' + x.toFixed(1) + 'px) scaleX(' + scale.toFixed(4) + ')';
+  }
+
+  function activateTab(tab, shouldFocus) {
+    var targetId = tab.getAttribute('aria-controls');
+    tabs.forEach(function (t) {
+      var active = t === tab;
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.tabIndex = active ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      if (p.id === targetId) {
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    });
+    moveIndicator(tab);
+    if (shouldFocus) tab.focus();
+  }
+
+  tabs.forEach(function (tab, idx) {
+    tab.addEventListener('click', function () { activateTab(tab, false); });
+    tab.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        activateTab(tabs[(idx + 1) % tabs.length], true);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        activateTab(tabs[(idx - 1 + tabs.length) % tabs.length], true);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        activateTab(tabs[0], true);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        activateTab(tabs[tabs.length - 1], true);
+      }
+    });
+  });
+
+  var initial = tabs.find(function (t) { return t.getAttribute('aria-selected') === 'true'; }) || tabs[0];
+  moveIndicator(initial);
+  window.addEventListener('resize', function () {
+    var current = tabs.find(function (t) { return t.getAttribute('aria-selected') === 'true'; }) || tabs[0];
+    moveIndicator(current);
+  });
+
+  /* Cohort switcher inside Tab 1 */
+  var segButtons = Array.prototype.slice.call(document.querySelectorAll('.seg-btn'));
+  var cohortPanels = Array.prototype.slice.call(document.querySelectorAll('[data-cohort-panel]'));
+  function activateCohort(btn) {
+    var id = btn.getAttribute('data-cohort');
+    segButtons.forEach(function (b) {
+      var active = b === btn;
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.tabIndex = active ? 0 : -1;
+    });
+    cohortPanels.forEach(function (p) {
+      if (p.getAttribute('data-cohort-panel') === id) {
+        p.classList.add('active');
+      } else {
+        p.classList.remove('active');
+      }
+    });
+  }
+  segButtons.forEach(function (btn, idx) {
+    btn.addEventListener('click', function () { activateCohort(btn); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = segButtons[(idx + 1) % segButtons.length];
+        activateCohort(next);
+        next.focus();
+      }
+    });
+  });
+
+  /* Copy command button */
+  var copyBtn = document.getElementById('copy-btn');
+  var cmdEl = document.getElementById('demo-cmd');
+  var resetTimer = null;
+  if (copyBtn && cmdEl) {
+    copyBtn.addEventListener('click', function () {
+      var text = cmdEl.textContent || '';
+      var done = function () {
+        copyBtn.textContent = 'Copied';
+        copyBtn.classList.add('copied');
+        if (resetTimer) clearTimeout(resetTimer);
+        resetTimer = setTimeout(function () {
+          copyBtn.textContent = 'Copy command';
+          copyBtn.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        done();
+      }
+    });
+  }
+})();
+  </script>
+</body>
+</html>

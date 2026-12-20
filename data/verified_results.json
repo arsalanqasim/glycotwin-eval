@@ -1,0 +1,469 @@
+{
+  "schema_version": "1.0.0",
+  "project": {
+    "name": "glycotwin-eval",
+    "title": "GlycoTwin Eval — Verified Research & Engineering Showcase",
+    "subtitle": "Aggregate, reproducible benchmark results across glucose forecasting, conformal fairness, multilingual RAG reranking, and dish vision — strictly separated from the deployed FYP application.",
+    "author": "Arsalan Qasim",
+    "institution": "COMSATS University Islamabad",
+    "live_url": "https://arsalanqasim.github.io/glycotwin-eval/",
+    "repo_url": "https://github.com/arsalanqasim/glycotwin-eval",
+    "privacy_statement": "Zero patient rows, zero private question text, zero credentials, and zero license-restricted model weights. All reported numbers are aggregate verified metrics from controlled offline experiments."
+  },
+  "project_boundary": {
+    "deployed_fyp_app": {
+      "label": "Deployed FYP App",
+      "scope": "Two-person capstone at COMSATS University Islamabad",
+      "components": [
+        "FastAPI backend services for meal logging and user session workflows",
+        "Glucose forecasting service with optional LightGBM path",
+        "Hybrid EN/UR/RU RAG coach (MiniLM + BM25 + TF-IDF) with pre/post-generation safety checks",
+        "Dockerized Azure deployment with PostgreSQL and Redis"
+      ]
+    },
+    "arsalan_ownership": [
+      "Backend services and Azure deployment",
+      "ML forecasting pipelines",
+      "Multilingual retrieval and safety evaluation",
+      "Complete 47-experiment offline research lab (sole ownership)"
+    ],
+    "offline_research_lab": {
+      "label": "Offline Research Lab",
+      "experiment_count": 47,
+      "scope": "Solely owned by Arsalan Qasim — NOT deployed unless explicitly noted",
+      "components": [
+        "Controlled LOPO meal-response evaluations across CGMacros and Shanghai T2D",
+        "10 TSFM families benchmarked with covariate and fine-tuning ablations",
+        "AI-READI scale replication (3,925 subjects) and split-conformal fairness audit",
+        "Multilingual EN/UR/RU reranking, top-k, and CPU latency studies",
+        "Pakistani dish vision benchmarks and open-weights audit",
+        "Structured failure analyses (gap cliffs, depth portion failure, cohort undercoverage)"
+      ]
+    }
+  },
+  "track_a_meal_forecasting": {
+    "id": "track_a",
+    "title": "Meal-Response Forecasting",
+    "experiments": ["EXP-001", "EXP-009", "EXP-010", "EXP-020"],
+    "metric_note": "Target is post-meal glucose rise (mg/dL) under strict leave-one-participant-out (LOPO) evaluation. Never compare directly with AI-READI ambient MAE, which uses a different target and protocol.",
+    "tsfm_conclusion": {
+      "families_benchmarked": 10,
+      "experiment_ids": ["EXP-010", "EXP-019", "EXP-020", "EXP-029", "EXP-031", "EXP-033", "EXP-044", "EXP-045"],
+      "key_finding": "Adding known-future carb covariates drove 8/8 significant gains in EXP-020 (CGMacros FT+cov −12.53 mg/dL vs FT), yet local personalized LightGBM remained champion on both cohorts.",
+      "cgmacros_ft_cov_delta_vs_ft": -12.53
+    },
+    "cohorts": [
+      {
+        "id": "cgmacros",
+        "name": "CGMacros",
+        "participants": 45,
+        "meal_windows": 1132,
+        "carb_type": "Known carbs",
+        "cadence": "5-min CGM",
+        "protocol": "LOPO, post-48h meal windows",
+        "models": [
+          {
+            "name": "Personalized LightGBM (P1)",
+            "key": "gbdt_p1_stats",
+            "detail": "+12 48h personal stats",
+            "rise_mae": 30.17,
+            "ci95": [26.67, 34.41],
+            "iauc120": 1898.8,
+            "iauc120_ci95": [1702.2, 2123.8],
+            "peak_time_min": 40.0,
+            "peak_time_ci95": [37.2, 43.1],
+            "tag": "Champion"
+          },
+          {
+            "name": "Chronos-2 fine-tuned + carb",
+            "key": "chronos2_ft_cov",
+            "detail": "EXP-020; paired vs P1: +1.78 [−1.00, +4.57] (tie)",
+            "rise_mae": 31.95,
+            "ci95": [28.25, 35.92],
+            "iauc120": null,
+            "peak_time_min": 42.0,
+            "paired_vs_p1": { "delta": 1.78, "ci95": [-1.00, 4.57], "verdict": "Tie" },
+            "tag": "TSFM Best"
+          },
+          {
+            "name": "Global LightGBM (P0)",
+            "key": "gbdt_p0",
+            "detail": "No personal stats",
+            "rise_mae": 32.66,
+            "ci95": [28.15, 37.49],
+            "iauc120": 2115.9,
+            "peak_time_min": null,
+            "tag": "Ablation"
+          },
+          {
+            "name": "Chronos-Bolt-small fine-tuned",
+            "key": "chronos_bolt_ft",
+            "detail": "EXP-010, no carb covariate",
+            "rise_mae": 34.35,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          },
+          {
+            "name": "Ridge regression",
+            "key": "ridge",
+            "detail": "Linear baseline",
+            "rise_mae": 37.66,
+            "ci95": [31.59, 43.67],
+            "iauc120": 2219.9,
+            "peak_time_min": 95.9,
+            "tag": "Baseline"
+          },
+          {
+            "name": "Chronos-2 fine-tuned (no carb)",
+            "key": "chronos2_ft",
+            "detail": "EXP-020, no covariate",
+            "rise_mae": 44.47,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          },
+          {
+            "name": "Chronos-2 zero-shot + carb",
+            "key": "chronos2_zs_cov",
+            "detail": "EXP-020, zero-shot covariate",
+            "rise_mae": 48.67,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          },
+          {
+            "name": "Chronos-2 zero-shot",
+            "key": "chronos2_zs",
+            "detail": "EXP-020, no covariate",
+            "rise_mae": 50.85,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          },
+          {
+            "name": "Persistence",
+            "key": "persistence",
+            "detail": "Carry-forward baseline",
+            "rise_mae": 57.30,
+            "ci95": [50.79, 63.68],
+            "iauc120": 3002.4,
+            "peak_time_min": 84.1,
+            "tag": "Baseline"
+          }
+        ]
+      },
+      {
+        "id": "shanghai_t2d",
+        "name": "Shanghai T2D",
+        "participants": 102,
+        "meal_windows": 2324,
+        "carb_type": "Estimated carbs",
+        "cadence": "15-min CGM",
+        "protocol": "LOPO, post-48h meal windows",
+        "models": [
+          {
+            "name": "Personalized LightGBM (P1)",
+            "key": "gbdt_p1_stats",
+            "detail": "+12 48h personal stats",
+            "rise_mae": 30.92,
+            "ci95": [28.67, 33.34],
+            "iauc120": 1995.7,
+            "iauc120_ci95": [1851.8, 2145.5],
+            "peak_time_min": 47.6,
+            "peak_time_ci95": [45.2, 49.9],
+            "tag": "Champion"
+          },
+          {
+            "name": "Chronos-2 fine-tuned + carb",
+            "key": "chronos2_ft_cov",
+            "detail": "EXP-020; paired vs P1: +2.82 [+1.23, +4.47] (P1 better)",
+            "rise_mae": 33.75,
+            "ci95": [31.15, 36.45],
+            "iauc120": null,
+            "peak_time_min": null,
+            "paired_vs_p1": { "delta": 2.82, "ci95": [1.23, 4.47], "verdict": "P1 significantly better" },
+            "tag": "TSFM Best"
+          },
+          {
+            "name": "Chronos-2 fine-tuned (no carb)",
+            "key": "chronos2_ft",
+            "detail": "EXP-020, no covariate",
+            "rise_mae": 38.59,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          },
+          {
+            "name": "Chronos-2 zero-shot + carb",
+            "key": "chronos2_zs_cov",
+            "detail": "EXP-020, zero-shot covariate",
+            "rise_mae": 47.25,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          },
+          {
+            "name": "Chronos-2 zero-shot",
+            "key": "chronos2_zs",
+            "detail": "EXP-020, no covariate",
+            "rise_mae": 48.71,
+            "ci95": null,
+            "iauc120": null,
+            "peak_time_min": null,
+            "tag": "TSFM"
+          }
+        ]
+      }
+    ]
+  },
+  "track_a_aireadi": {
+    "id": "track_a_scale",
+    "title": "AI-READI Scale Replication & Conformal Fairness",
+    "experiments": ["EXP-046", "EXP-047"],
+    "metric_note": "Ambient glucose forecasting (no meal logs) — distinct target and protocol from meal-rise MAE.",
+    "cohort": {
+      "total_subjects": 3925,
+      "total_anchors": 708058,
+      "azure_vm_cost_usd": 0.10,
+      "subgroups": [
+        { "name": "T2D", "subjects": 1737, "anchors": 311757 },
+        { "name": "Prediabetes", "subjects": 1036, "anchors": 187401 },
+        { "name": "Healthy", "subjects": 1152, "anchors": 208900 }
+      ]
+    },
+    "exp046_personalization": {
+      "summary": "All 9/9 cohort × horizon cells statistically significant (A1 − A0 negative means 48h personal stats reduce ambient MAE).",
+      "significant_cells": "9/9",
+      "rows": [
+        { "horizon": "+30 min", "cohort": "T2D", "a0_mae": 12.28, "a1_mae": 12.11, "persistence_mae": 13.22, "delta": -0.172, "ci95": [-0.197, -0.148] },
+        { "horizon": "+30 min", "cohort": "Prediabetes", "a0_mae": 10.51, "a1_mae": 10.38, "persistence_mae": 11.43, "delta": -0.130, "ci95": [-0.159, -0.101] },
+        { "horizon": "+30 min", "cohort": "Healthy", "a0_mae": 10.08, "a1_mae": 9.99, "persistence_mae": 11.15, "delta": -0.091, "ci95": [-0.116, -0.066] },
+        { "horizon": "+60 min", "cohort": "T2D", "a0_mae": 18.45, "a1_mae": 17.86, "persistence_mae": 19.81, "delta": -0.585, "ci95": [-0.645, -0.525] },
+        { "horizon": "+60 min", "cohort": "Prediabetes", "a0_mae": 14.18, "a1_mae": 13.86, "persistence_mae": 15.73, "delta": -0.322, "ci95": [-0.383, -0.259] },
+        { "horizon": "+60 min", "cohort": "Healthy", "a0_mae": 12.67, "a1_mae": 12.47, "persistence_mae": 14.43, "delta": -0.192, "ci95": [-0.239, -0.145] },
+        { "horizon": "+120 min", "cohort": "T2D", "a0_mae": 24.37, "a1_mae": 22.99, "persistence_mae": 27.18, "delta": -1.387, "ci95": [-1.507, -1.266] },
+        { "horizon": "+120 min", "cohort": "Prediabetes", "a0_mae": 16.60, "a1_mae": 16.02, "persistence_mae": 19.73, "delta": -0.578, "ci95": [-0.683, -0.471] },
+        { "horizon": "+120 min", "cohort": "Healthy", "a0_mae": 14.23, "a1_mae": 13.93, "persistence_mae": 17.24, "delta": -0.304, "ci95": [-0.376, -0.232] }
+      ]
+    },
+    "exp047_conformal_fairness": {
+      "horizon_rule": {
+        "description": "GBDT beat Ridge at every horizon including +30 min.",
+        "horizon": "+30 min",
+        "gbdt_mae": 11.03,
+        "ridge_mae": 11.50,
+        "delta": 0.474,
+        "ci95": [0.448, 0.500]
+      },
+      "pooled_coverage_note": "Pooled split-conformal coverage appeared near-nominal overall (80% target: 80.0–80.4%; 90% target: 89.9–90.2%), yet 6/24 cohort × horizon × target cells fell outside ±5 percentage points.",
+      "pooled_80_range": [80.0, 80.4],
+      "pooled_90_range": [89.9, 90.2],
+      "cells_outside_5pts": "6/24",
+      "disparities": [
+        { "horizon": "+60 min", "target_pct": 80, "t2d_pct": 74.3, "healthy_pct": 85.9, "gap_pts": 11.6, "width_mgdl": 47.2 },
+        { "horizon": "+120 min", "target_pct": 80, "t2d_pct": 72.3, "healthy_pct": 88.7, "gap_pts": 16.4, "width_mgdl": 57.9 },
+        { "horizon": "+120 min", "target_pct": 90, "t2d_pct": 84.7, "healthy_pct": 95.7, "gap_pts": 11.0, "width_mgdl": 83.7 }
+      ],
+      "takeaway": "Aggregate nominal coverage hides systematic cohort unfairness — per-cohort calibration is required."
+    }
+  },
+  "track_c_multilingual_rag": {
+    "id": "track_c",
+    "title": "Multilingual RAG Reranking & Latency",
+    "experiments": ["EXP-040", "EXP-040 top-k follow-up"],
+    "benchmark": {
+      "questions_total": 180,
+      "questions_per_lang": { "EN": 60, "UR": 60, "RU": 60 },
+      "corpus_entries": 105,
+      "grades": "Lab-extended grades"
+    },
+    "models": [
+      {
+        "name": "Nemotron-3.5-Rerank-1B (top-20)",
+        "pooled_r5": 60.39,
+        "en_r5": 66.30,
+        "ur_r5": 58.99,
+        "ru_r5": 55.88,
+        "delta_pts": 5.8,
+        "delta_ci95": [3.3, 8.3],
+        "ndcg5": 74.79,
+        "exact_answer_r5": 80.12,
+        "cpu_latency_sec": 19.0,
+        "cpu_latency_label": "~19s/query CPU (1.046 s/pair × 18.13 avg pairs)",
+        "status": "Lab-only (latency)"
+      },
+      {
+        "name": "Nemotron-3.5-Rerank-1B (top-10)",
+        "pooled_r5": 59.32,
+        "en_r5": 65.98,
+        "ur_r5": 57.61,
+        "ru_r5": 54.37,
+        "delta_pts": 4.7,
+        "delta_ci95": null,
+        "ndcg5": null,
+        "exact_answer_r5": null,
+        "cpu_latency_sec": 10.0,
+        "cpu_latency_label": "~10s/query CPU estimate",
+        "status": "Lab-only (latency)"
+      },
+      {
+        "name": "Shipped hybrid (MiniLM + BM25 + TF-IDF)",
+        "pooled_r5": 54.62,
+        "en_r5": 60.92,
+        "ur_r5": 52.11,
+        "ru_r5": 50.83,
+        "delta_pts": 0.0,
+        "delta_ci95": null,
+        "ndcg5": 67.75,
+        "exact_answer_r5": 71.69,
+        "cpu_latency_sec": null,
+        "cpu_latency_label": "Production baseline",
+        "status": "Shipped"
+      },
+      {
+        "name": "Nemotron-3.5-Rerank-1B (top-5)",
+        "pooled_r5": 54.62,
+        "en_r5": null,
+        "ur_r5": null,
+        "ru_r5": null,
+        "delta_pts": 0.0,
+        "delta_ci95": null,
+        "ndcg5": null,
+        "exact_answer_r5": null,
+        "cpu_latency_sec": null,
+        "cpu_latency_label": "Pure reorder of top-5",
+        "status": "Neutral"
+      },
+      {
+        "name": "Qwen3-0.6B untrained (top-20)",
+        "pooled_r5": 49.64,
+        "en_r5": 59.99,
+        "ur_r5": 46.74,
+        "ru_r5": 42.20,
+        "delta_pts": -5.0,
+        "delta_ci95": [-8.7, -1.3],
+        "ndcg5": null,
+        "exact_answer_r5": null,
+        "cpu_latency_sec": null,
+        "cpu_latency_label": "Evaluated offline",
+        "status": "Rejected"
+      },
+      {
+        "name": "Mavkif mT5 reranker (top-20)",
+        "pooled_r5": 46.03,
+        "en_r5": 51.33,
+        "ur_r5": 42.02,
+        "ru_r5": 44.74,
+        "delta_pts": -8.6,
+        "delta_ci95": [-13.3, -4.1],
+        "ndcg5": null,
+        "exact_answer_r5": null,
+        "cpu_latency_sec": null,
+        "cpu_latency_label": "Evaluated offline",
+        "status": "Rejected"
+      }
+    ],
+    "win_tie_loss_top20_vs_shipped": [
+      { "lang": "EN", "label": "English", "n": 60, "improved": 20, "same": 32, "worse": 8 },
+      { "lang": "UR", "label": "Urdu", "n": 60, "improved": 15, "same": 41, "worse": 4 },
+      { "lang": "RU", "label": "Roman Urdu", "n": 60, "improved": 14, "same": 42, "worse": 4 },
+      { "lang": "Pooled", "label": "Pooled", "n": 180, "improved": 49, "same": 115, "worse": 16 }
+    ],
+    "caveats": [
+      "Measures retrieval Recall@5 ≥ 1 and nDCG@5 only — not downstream answer factual correctness.",
+      "Roman Urdu gain on the smaller lab-only-graded subset was inconclusive (+1.5 pts [−5.7, +8.9]).",
+      "Kept out of the live chat path due to ~19s/query CPU latency (1.046 s/pair × 18.13 avg pairs)."
+    ]
+  },
+  "track_b_dish_vision": {
+    "id": "track_b",
+    "title": "Pakistani Dish Vision & License Governance",
+    "experiments": ["EXP-004", "EXP-021", "EXP-022"],
+    "pool_t": {
+      "split": "Pool T held-out SMF test split",
+      "images": 1466,
+      "classes": 54,
+      "paired_top5_gain_vs_vitb32": { "delta_pts": 13.6, "ci95": [11.7, 15.8] },
+      "models": [
+        { "name": "Trained linear head on frozen CLIP", "top1": 70.8, "top3": 89.4, "top5": 93.8, "tag": "Lab Best" },
+        { "name": "CLIP ViT-L/14 zero-shot", "top1": 58.9, "top3": 80.2, "top5": 88.0, "tag": "Zero-shot" },
+        { "name": "CLIP ViT-B/32 zero-shot", "top1": 48.4, "top3": 70.4, "top5": 80.2, "tag": "Zero-shot" }
+      ]
+    },
+    "common_15_class": {
+      "split": "Common 15-class apples-to-apples subset",
+      "images": 414,
+      "glycocare_claim_refuted": {
+        "claimed_accuracy_pct": 87.5,
+        "observed_15_class_top1_pct": 45.4,
+        "observed_smf_2699_top1_pct": 43.4,
+        "smf_2699_images": 2699
+      },
+      "models": [
+        { "name": "Trained CLIP linear head", "top1": 73.2, "top5": 92.0, "tag": "Lab Best" },
+        { "name": "CLIP ViT-L/14 zero-shot", "top1": 61.6, "top5": 88.4, "tag": "Zero-shot" },
+        { "name": "dima806 ViT", "top1": 55.3, "top5": 82.1, "tag": "Open-weights" },
+        { "name": "CLIP ViT-B/32 zero-shot", "top1": 50.7, "top5": 81.4, "tag": "Zero-shot" },
+        { "name": "GlycoCare+ (open-weights)", "top1": 45.4, "top5": 73.2, "tag": "Claim Refuted" }
+      ]
+    },
+    "caveats": [
+      "Lab-only: SMF dataset license prohibits redistributing trained weights.",
+      "Scraped web food photography does not reflect real household smartphone lighting, angles, or mixed plates."
+    ]
+  },
+  "failure_analyses": [
+    {
+      "id": "fail-rag-regressions",
+      "exp": "EXP-040",
+      "title": "16 Multilingual Retrieval Regressions",
+      "severity": "Deployment Gate",
+      "metric": "16 / 180 regressed",
+      "summary": "Even the winning Nemotron-3.5-Rerank-1B (top-20) reranker regressed 16 of 180 questions (8 EN, 4 UR, 4 RU) relative to the shipped hybrid retriever.",
+      "decision": "Kept unshipped pending independent human relevance judgments and lower-latency serving hardware."
+    },
+    {
+      "id": "fail-cpu-latency",
+      "exp": "EXP-040",
+      "title": "CPU Latency Bottleneck",
+      "severity": "Infra Constraint",
+      "metric": "~19s / query CPU",
+      "summary": "Measured reranker throughput was 1.046 s/pair × 18.13 average candidate pairs (≈19s/query on CPU; ≈10s/query at top-10), violating interactive chat budgets.",
+      "decision": "Kept out of the production chat path until GPU/quantized reranking is justified."
+    },
+    {
+      "id": "fail-conformal-t2d",
+      "exp": "EXP-047",
+      "title": "T2D Conformal Undercoverage",
+      "severity": "Clinical Fairness",
+      "metric": "72.3% vs 88.7% @ 80%",
+      "summary": "Aggregate split-conformal coverage looked calibrated (80.0–80.4%), but at +120 min T2D hit 72.3% while healthy subjects reached 88.7% (6/24 cells outside ±5 pts).",
+      "decision": "Reject pooled calibration — mandate per-cohort conformal calibration before surfacing intervals."
+    },
+    {
+      "id": "fail-gap-cliff",
+      "exp": "EXP-008",
+      "title": "60-min Pre-Meal Gap Cliff",
+      "severity": "Data Pipeline",
+      "metric": "100% window attrition",
+      "summary": "A contiguous 60-min CGM dropout ending at meal start caused 100% window attrition — a binary cliff failure rather than gradual accuracy degradation.",
+      "decision": "Surface explicit missingness gates and refuse silent imputation across pre-meal windows."
+    },
+    {
+      "id": "fail-depth-portion",
+      "exp": "EXP-016",
+      "title": "Monocular Depth Portion Failure",
+      "severity": "Closed Track",
+      "metric": "59.4–73.7% palao MAPE",
+      "summary": "Three monocular depth model families × two formulations failed the ≤20% MAPE acceptance bar (palao MAPE ranged 59.4–73.7%).",
+      "decision": "Closed vision-based portion estimation on evidence instead of shipping unreliable calorie guesses."
+    }
+  ]
+}
