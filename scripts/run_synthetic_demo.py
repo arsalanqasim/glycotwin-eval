@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
 from typing import Any
+
+# Avoid thread-pool overhead on tiny synthetic training folds.
+if __name__ == "__main__":
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 # Allow running directly as `python scripts/run_synthetic_demo.py` without editable install.
 _REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -143,9 +148,10 @@ def run_demo(seed: int = 42, n_participants: int = 36, n_bootstrap: int = 2000) 
     cohort = generate_synthetic_cohort(n_participants=n_participants, seed=seed)
     lopo_full = run_lopo_benchmark(cohort, n_bootstrap=n_bootstrap, seed=seed)
     conformal = evaluate_conformal_fairness(
-        lopo_full["participant_predictions"],
+        generate_synthetic_cohort(n_participants=240, seed=seed + 1), seed=seed,
         alphas=(0.20, 0.10),
     )
+    conformal["generation_seed"] = seed + 1
     retrieval = _run_synthetic_retrieval_demo(seed=seed)
 
     # Strip raw per-window arrays from the compact summary JSON while keeping metrics & CIs
@@ -201,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         f"cal<eval={report['lopo_benchmark']['leakage_checks']['calibration_strictly_precedes_eval']}"
     )
     print("LOPO Peak-Rise MAE (mg/dL, equal-weight per participant):")
-    for m_name in ("persistence", "ridge", "global_gbdt", "personalized_gbdt"):
+    for m_name in ("training_mean", "ridge", "global_gbdt", "personalized_gbdt"):
         m = models[m_name]
         print(
             f"  {m_name:18s}: {m['mean_mae_mg_dl']:.2f} "

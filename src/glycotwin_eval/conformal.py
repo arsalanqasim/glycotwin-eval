@@ -6,6 +6,9 @@ import math
 from typing import Any
 
 import numpy as np
+from sklearn.ensemble import HistGradientBoostingRegressor
+
+from glycotwin_eval.lopo_benchmark import _extract_participant_arrays
 
 
 def finite_sample_conformal_quantile(residuals: np.ndarray, alpha: float) -> float:
@@ -17,7 +20,10 @@ def finite_sample_conformal_quantile(residuals: np.ndarray, alpha: float) -> flo
         raise ValueError("residuals must be a non-empty 1D array")
     n = scores.size
     k = int(math.ceil((n + 1) * (1.0 - alpha)))
-    k = min(max(k, 1), n)
+    if not np.isfinite(scores).all() or np.any(scores < 0):
+        raise ValueError("Expected finite nonnegative absolute residuals")
+    if k > n:
+        raise ValueError("Too few calibration participants for a finite quantile")
     return float(scores[k - 1])
 
 
@@ -59,75 +65,64 @@ def _summarize_strategy(
 
 
 def evaluate_conformal_fairness(
-    participant_predictions: list[dict[str, Any]],
+    cohort_data: dict[str, Any],
     alphas: tuple[float, ...] = (0.20, 0.10),
+    seed: int = 42,
 ) -> dict[str, Any]:
-    """Compare pooled vs per-cohort subject-disjoint split-conformal intervals.
+    """Fit a fresh model. Use one first post-prefix meal per calibration/test subject."""
+    people = {p["participant_id"]: p for p in cohort_data["participants"]}
+    if not people or len(people) != len(cohort_data["participants"]):
+        raise ValueError("Require nonempty, unique participant IDs")
+    cohort_names = sorted({p["cohort"] for p in people.values()})
+    rng = np.random.default_rng(seed)
+    split: dict[str, list[str]] = {"train": [], "calibration": [], "test": []}
+    for name in cohort_names:
+        ids = sorted(pid for pid, p in people.items() if p["cohort"] == name)
+        rng.shuffle(ids)
+        m = len(ids) // 4
+        if not m:
+            raise ValueError("Need at least four participants per cohort")
+        split["calibration"].extend(ids[:m])
+        split["test"].extend(ids[m:2*m])
+        split["train"].extend(ids[2*m:])
 
-    For each held-out participant ``i``, calibration quantiles are computed strictly
-    from absolute residuals of other participants ``j != i``:
-      - ``pooled``: single quantile across all cohorts mixed together.
-      - ``per_cohort``: quantile calibrated only on other participants in the same cohort.
-    """
-    n_participants = len(participant_predictions)
-    if n_participants < 2:
-        raise ValueError("Need at least 2 participants for subject-disjoint conformal evaluation")
+    training = [_extract_participant_arrays(people[i]) for i in split["train"]]
+    model = HistGradientBoostingRegressor(
+        max_depth=4, max_iter=70, learning_rate=0.07, min_samples_leaf=15,
+        l2_regularization=1.0, early_stopping=False, random_state=seed,
+    )
+    model.fit(np.vstack([a[1] for a in training]), np.concatenate([a[2] for a in training]))
 
-    cohort_names = sorted({p["cohort"] for p in participant_predictions})
-    cohort_counts = {
-        c: sum(1 for p in participant_predictions if p["cohort"] == c) for c in cohort_names
-    }
-    for cohort, count in cohort_counts.items():
-        if count < 2:
-            raise ValueError(
-                f"Cohort '{cohort}' needs at least 2 participants for leave-one-out calibration"
-            )
+    def errors(group: str, name: str) -> np.ndarray:
+        features, targets = [], []
+        for pid in split[group]:
+            p = people[pid]
+            if p["cohort"] != name:
+                continue
+            _, x, y, _ = _extract_participant_arrays(p)
+            first = int(np.argmin([w["timestamp_h"] for w in p["meal_windows"]]))
+            features.append(x[first])
+            targets.append(y[first])
+        return np.abs(np.asarray(targets) - model.predict(np.vstack(features)))
 
-    abs_res_list = [
-        np.asarray(p["abs_residuals"], dtype=np.float64) for p in participant_predictions
-    ]
+    cal = {name: errors("calibration", name) for name in cohort_names}
+    test = {name: errors("test", name) for name in cohort_names}
+
+    def records(widths: dict[str, float]) -> list[dict[str, Any]]:
+        return [
+            {"cohort": name, "covered": np.array([score <= widths[name]]),
+             "widths": np.array([2 * widths[name]])}
+            for name in cohort_names for score in test[name]
+        ]
 
     results_by_alpha: dict[str, dict[str, Any]] = {}
     for alpha in alphas:
-        target_coverage = float(1.0 - alpha)
-        pooled_records: list[dict[str, Any]] = []
-        per_cohort_records: list[dict[str, Any]] = []
-
-        for idx, p in enumerate(participant_predictions):
-            cohort = p["cohort"]
-            target_res = abs_res_list[idx]
-
-            # Strict subject-disjoint calibration pools (exclude participant idx)
-            pooled_cal = np.concatenate(
-                [abs_res_list[j] for j in range(n_participants) if j != idx]
-            )
-            q_pooled = finite_sample_conformal_quantile(pooled_cal, alpha=alpha)
-            pooled_records.append(
-                {
-                    "participant_id": p["participant_id"],
-                    "cohort": cohort,
-                    "covered": (target_res <= q_pooled).astype(np.float64),
-                    "widths": np.full(target_res.shape, 2.0 * q_pooled, dtype=np.float64),
-                }
-            )
-
-            cohort_cal = np.concatenate(
-                [
-                    abs_res_list[j]
-                    for j in range(n_participants)
-                    if j != idx and participant_predictions[j]["cohort"] == cohort
-                ]
-            )
-            q_cohort = finite_sample_conformal_quantile(cohort_cal, alpha=alpha)
-            per_cohort_records.append(
-                {
-                    "participant_id": p["participant_id"],
-                    "cohort": cohort,
-                    "covered": (target_res <= q_cohort).astype(np.float64),
-                    "widths": np.full(target_res.shape, 2.0 * q_cohort, dtype=np.float64),
-                }
-            )
-
+        target_coverage = 1 - alpha
+        pooled = finite_sample_conformal_quantile(np.concatenate(list(cal.values())), alpha)
+        pooled_records = records(dict.fromkeys(cohort_names, pooled))
+        per_cohort_records = records({
+            name: finite_sample_conformal_quantile(cal[name], alpha) for name in cohort_names
+        })
         pooled_summary = _summarize_strategy(cohort_names, pooled_records, target_coverage)
         per_cohort_summary = _summarize_strategy(cohort_names, per_cohort_records, target_coverage)
 
@@ -159,7 +154,9 @@ def evaluate_conformal_fairness(
         }
 
     return {
-        "protocol": "subject-disjoint LOPO split-conformal, finite-sample quantile",
+        "protocol": "stratified split-conformal, first post-prefix meal per subject",
+        "split": split,
+        "seed": seed,
         "subject_disjoint": True,
         "cohorts": cohort_names,
         "alphas": [float(a) for a in alphas],

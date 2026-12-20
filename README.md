@@ -15,11 +15,13 @@ This repository explicitly separates what shipped in the capstone demo from the 
 | Scope | Ownership | What's Inside | Deployment Status |
 | --- | --- | --- | --- |
 | **Deployed FYP App** | Two-person capstone at COMSATS University Islamabad | FastAPI backend services for meal logging, glucose forecasting (optional LightGBM path), hybrid EN/UR/RU RAG coach (MiniLM + BM25 + TF-IDF) with pre/post-generation safety checks, Dockerized Azure demo with PostgreSQL & Redis | Deployed capstone demo |
-| **Offline Research Lab (47 experiments)** | Solely owned by **Arsalan Qasim** | Controlled LOPO evaluations, 10 TSFM families benchmarked, AI-READI scale & split-conformal fairness audit, multilingual reranking & CPU latency studies, Pakistani dish vision benchmarks, and failure analyses | **Offline only** (not deployed unless explicitly noted) |
+| **Offline Research Lab (47 numbered studies)** | Solely owned by **Arsalan Qasim** | Controlled LOPO evaluations, 10 TSFM families benchmarked, AI-READI scale & split-conformal fairness audit, multilingual reranking & CPU latency studies, Pakistani dish vision benchmarks, and failure analyses | **Offline only** (not deployed unless explicitly noted) |
 
-**Arsalan Qasim's ownership:** Backend services & Azure deployment, ML forecasting pipelines, multilingual retrieval & safety evaluation, and the complete 47-experiment offline research lab.
+**Arsalan Qasim's ownership:** Backend services & Azure deployment, ML forecasting pipelines, multilingual retrieval & safety evaluation, and the complete 47-study offline research lab.
 
 ---
+
+[Browse all 47 research questions](docs/EXPERIMENTS.md), including studies stopped before training. Selected lab results are published as aggregates. The synthetic harness demonstrates the methods independently.
 
 ## Verified Headline Benchmarks
 
@@ -83,9 +85,13 @@ Run the zero-data LOPO forecasting, split-conformal fairness, and multilingual r
 
 ```bash
 python -m pip install -e ".[dev]"
-python scripts/run_synthetic_demo.py
+python scripts/run_synthetic_demo.py --output data/synthetic_demo_output.json
 python scripts/build_showcase.py
 ```
+
+The 36-person LOPO comparison uses the training-fold mean peak rise as its constant baseline. The interval audit uses a separate 240-person synthetic sample. Within each cohort, 40 participants train a fresh model, 20 calibrate its intervals and 20 test them. One first post-prefix meal per calibration or test participant avoids treating correlated meals as independent observations. The reported coverage is empirical and can vary substantially with only 20 test participants per cohort. Calibration rejects ranks above the available sample size.
+
+Retrieval metrics reject duplicate document IDs. Regenerating synthetic outputs does not change any research aggregates.
 
 The final command regenerates [`docs/index.html`](docs/index.html) from [`data/verified_results.json`](data/verified_results.json) and embeds `data/synthetic_demo_output.json` when present.
 

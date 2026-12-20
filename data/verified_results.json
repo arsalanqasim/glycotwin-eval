@@ -3,7 +3,7 @@
   "project": {
     "name": "glycotwin-eval",
     "title": "GlycoTwin Eval — Verified Research & Engineering Showcase",
-    "subtitle": "Aggregate, reproducible benchmark results across glucose forecasting, conformal fairness, multilingual RAG reranking, and dish vision — strictly separated from the deployed FYP application.",
+    "subtitle": "Selected aggregate benchmark results across glucose forecasting, conformal fairness, multilingual RAG reranking, and dish vision — strictly separated from the deployed FYP application.",
     "author": "Arsalan Qasim",
     "institution": "COMSATS University Islamabad",
     "live_url": "https://arsalanqasim.github.io/glycotwin-eval/",
@@ -25,7 +25,7 @@
       "Backend services and Azure deployment",
       "ML forecasting pipelines",
       "Multilingual retrieval and safety evaluation",
-      "Complete 47-experiment offline research lab (sole ownership)"
+      "Offline research lab covering 47 questions (sole ownership)"
     ],
     "offline_research_lab": {
       "label": "Offline Research Lab",

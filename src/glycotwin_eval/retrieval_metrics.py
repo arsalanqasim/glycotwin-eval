@@ -14,6 +14,8 @@ def recall_at_k(
     k: int = 5,
 ) -> float:
     """Compute Recall@k for a single query ranking."""
+    if len(set(ranked_ids)) != len(ranked_ids):
+        raise ValueError("Duplicate document ID in ranking")
     if k <= 0:
         raise ValueError(f"k must be positive, got {k}")
     rel = set(relevant_ids)
@@ -29,6 +31,8 @@ def ndcg_at_k(
     k: int = 5,
 ) -> float:
     """Compute Normalized Discounted Cumulative Gain (nDCG@k) with exponential gains."""
+    if len(set(ranked_ids)) != len(ranked_ids):
+        raise ValueError("Duplicate document ID in ranking")
     if k <= 0:
         raise ValueError(f"k must be positive, got {k}")
     if not grade_map:
@@ -54,6 +58,8 @@ def mrr_at_k(
     k: int = 5,
 ) -> float:
     """Compute Mean Reciprocal Rank (MRR@k) for a single query ranking."""
+    if len(set(ranked_ids)) != len(ranked_ids):
+        raise ValueError("Duplicate document ID in ranking")
     if k <= 0:
         raise ValueError(f"k must be positive, got {k}")
     rel = set(relevant_ids)

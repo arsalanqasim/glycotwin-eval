@@ -54,15 +54,15 @@ def test_lopo_leakage_checks_and_personalization_gain() -> None:
     pers_mae = models["personalized_gbdt"]["mean_mae_mg_dl"]
     global_mae = models["global_gbdt"]["mean_mae_mg_dl"]
     ridge_mae = models["ridge"]["mean_mae_mg_dl"]
-    persist_mae = models["persistence"]["mean_mae_mg_dl"]
+    training_mean_mae = models["training_mean"]["mean_mae_mg_dl"]
 
-    assert pers_mae < persist_mae
+    assert pers_mae < training_mean_mae
     assert pers_mae < ridge_mae
     assert pers_mae < global_mae
 
     contrasts = {c["contrast"]: c for c in result["contrasts"]}
     assert contrasts["personalized_gbdt - ridge"]["mean_diff_mg_dl"] < 0.0
-    assert contrasts["personalized_gbdt - persistence"]["mean_diff_mg_dl"] < 0.0
+    assert contrasts["personalized_gbdt - training_mean"]["mean_diff_mg_dl"] < 0.0
     assert contrasts["personalized_gbdt - global_gbdt"]["mean_diff_mg_dl"] < 0.0
 
 
@@ -75,24 +75,37 @@ def test_lopo_detects_temporal_leakage() -> None:
 
 
 def test_conformal_fairness_pooled_vs_per_cohort() -> None:
-    cohort = generate_synthetic_cohort(n_participants=36, seed=42)
-    lopo = run_lopo_benchmark(cohort, n_bootstrap=200, seed=42)
-    fairness = evaluate_conformal_fairness(lopo["participant_predictions"], alphas=(0.20, 0.10))
+    cohort = generate_synthetic_cohort(n_participants=120, seed=42)
+    result = evaluate_conformal_fairness(cohort)
+    split = result["split"]
+    ids = [pid for group in split.values() for pid in group]
+    assert len(ids) == len(set(ids)) == 120
+    assert set(ids) == {p["participant_id"] for p in cohort["participants"]}
+    assert list(map(len, split.values())) == [60, 30, 30]
+    # Changing test outcomes cannot change the calibration widths.
+    for p in cohort["participants"]:
+        if p["participant_id"] in split["test"]:
+            for window in p["meal_windows"]:
+                window["peak_rise_mg_dl"] += 10000
+    changed = evaluate_conformal_fairness(cohort)
+    for key, report in result["results"].items():
+        for strategy in ("pooled", "per_cohort"):
+            before = report[strategy]
+            after = changed["results"][key][strategy]
+            assert before["overall_coverage"] > after["overall_coverage"] == 0
+            for name, group in before["cohorts"].items():
+                assert group["n_windows"] == group["n_participants"] == 10
+                assert group["mean_width_mg_dl"] == after["cohorts"][name]["mean_width_mg_dl"]
 
-    assert fairness["subject_disjoint"] is True
-    res80 = fairness["results"]["alpha_0.20"]
-    pooled = res80["pooled"]
-    per_cohort = res80["per_cohort"]
 
-    # Pooled overall coverage stays near nominal 80%, yet undercovers T2D and overcovers healthy
-    assert 0.72 <= pooled["overall_coverage"] <= 0.88
-    assert pooled["cohorts"]["t2d"]["coverage"] < pooled["cohorts"]["healthy"]["coverage"]
-
-    # Per-cohort calibration shrinks T2D undercoverage gap and max absolute deviation
-    t2d_gap_pooled = abs(pooled["cohorts"]["t2d"]["coverage"] - 0.80)
-    t2d_gap_cohort = abs(per_cohort["cohorts"]["t2d"]["coverage"] - 0.80)
-    assert t2d_gap_cohort < t2d_gap_pooled
-    assert per_cohort["max_abs_deviation"] < pooled["max_abs_deviation"]
+def test_invalid_scores_and_rankings():
+    with pytest.raises(ValueError, match="Too few"):
+        finite_sample_conformal_quantile(np.array([1.0, 2.0]), alpha=0.1)
+    with pytest.raises(ValueError, match="finite nonnegative"):
+        finite_sample_conformal_quantile(np.array([np.nan, 2.0]), alpha=0.5)
+    for metric in (recall_at_k, ndcg_at_k, mrr_at_k):
+        with pytest.raises(ValueError, match="Duplicate"):
+            metric(["x", "x"], {"x": 1}, k=2)
 
 
 def test_finite_sample_conformal_quantile_exact() -> None:
@@ -155,4 +168,4 @@ def test_run_synthetic_demo_cli(tmp_path: Path) -> None:
     assert payload["lopo_benchmark"]["leakage_checks"]["participant_disjoint"] is True
     assert payload["conformal_fairness"]["subject_disjoint"] is True
     assert payload["multilingual_retrieval"]["n_queries"] == 12
-    assert payload["runtime_seconds"] < 15.0
+    assert 0 < payload["runtime_seconds"] < 15.0

@@ -796,7 +796,7 @@ h3 {
           <span>Arsalan Qasim</span><span class="sep">/</span><span>COMSATS University Islamabad</span><span class="sep">/</span><span>No patient data</span>
         </div>
         <h1>GlycoTwin Eval</h1>
-        <p class="hero-sub">Aggregate results from 47 controlled ML experiments across post-meal glucose forecasting, conformal fairness, multilingual retrieval, and dish vision. Kept strictly separate from the deployed two-person FYP capstone.</p>
+        <p class="hero-sub">Selected findings from 47 research questions across post-meal glucose forecasting, conformal fairness, multilingual retrieval, and dish vision. Kept strictly separate from the deployed two-person FYP capstone.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#benchmarks">Jump to benchmarks</a>
           <a class="btn btn-secondary" href="https://github.com/arsalanqasim/glycotwin-eval" rel="noopener">GitHub repository</a>
@@ -902,7 +902,7 @@ h3 {
   <rect x="516" y="12" width="432" height="256" rx="8" fill="#ffffff" stroke="#0f766e" stroke-opacity="0.45" stroke-width="1.25"/>
   <line x1="516" y1="54" x2="948" y2="54" stroke="#dce8e6" stroke-width="1"/>
   <text x="532" y="38" font-family="Georgia, serif" font-size="15" font-weight="500" fill="#111827">Offline research lab</text>
-  <text x="932" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#0f766e">47 experiments · Arsalan</text>
+  <text x="932" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#0f766e">47 studies · Arsalan</text>
 
   <rect x="532" y="70" width="192" height="62" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
   <text x="544" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Track A · Meal forecasting</text>
@@ -931,7 +931,7 @@ h3 {
   <rect x="12" y="280" width="936" height="36" rx="6" fill="#ffffff" stroke="#e2e6ec" stroke-width="1"/>
   <text x="28" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#4b5563">
     <tspan font-weight="500" fill="#111827">Arsalan Qasim ownership:</tspan>
-    <tspan dx="6">Backend services &amp; Azure deployment · ML forecasting pipelines · Multilingual retrieval &amp; safety eval · All 47 offline lab experiments</tspan>
+    <tspan dx="6">Backend services &amp; Azure deployment · ML forecasting pipelines · Multilingual retrieval &amp; safety eval · 47 offline research questions</tspan>
   </text>
 </svg>
         </div>
@@ -1769,23 +1769,23 @@ h3 {
     <section class="section" id="synthetic-demo">
       <div class="section-head">
         <h2>Reproducible synthetic harness</h2>
-        <p>Zero patient data required. The harness runs strict LOPO evaluation, pooled vs per-cohort split-conformal calibration, and multilingual retrieval ranking metrics in under 10 seconds.</p>
+        <p>The LOPO demo uses a training-mean baseline. A separate synthetic sample uses 120 training, 60 calibration and 60 test participants, with one first post-prefix meal per calibration or test subject. <a href="https://github.com/arsalanqasim/glycotwin-eval/blob/main/docs/EXPERIMENTS.md">Explore all 47 research questions</a>.</p>
       </div>
       <div class="cli-strip">
-        <code id="demo-cmd">python scripts/run_synthetic_demo.py</code>
+        <code id="demo-cmd">python scripts/run_synthetic_demo.py --output data/synthetic_demo_output.json</code>
         <button type="button" class="btn-copy" id="copy-btn" aria-live="polite">Copy command</button>
       </div>
       
         <div class="demo-ledger">
           <div class="demo-cell">
             <div class="demo-label">Synthetic LOPO MAE (36 subjects, 576 windows)</div>
-            <div class="demo-fig mono">15.32 → 12.51 mg/dL</div>
+            <div class="demo-fig mono">15.29 → 12.48 mg/dL</div>
             <div class="demo-sub">Global GBDT to personalized GBDT (seed 42)</div>
           </div>
           <div class="demo-cell">
-            <div class="demo-label">T2D coverage at 80% target (split-conformal)</div>
-            <div class="demo-fig mono">58.3% → 79.7%</div>
-            <div class="demo-sub">Pooled to per-cohort calibration (max |dev| 0.217 → 0.012)</div>
+            <div class="demo-label">Synthetic T2D coverage at 80% target (20 test subjects)</div>
+            <div class="demo-fig mono">55.0% → 95.0%</div>
+            <div class="demo-sub">Pooled to per-cohort calibration (max |dev| 0.250 → 0.150)</div>
           </div>
           <div class="demo-cell">
             <div class="demo-label">Synthetic retrieval nDCG@5 (12 queries)</div>
@@ -1794,11 +1794,11 @@ h3 {
           </div>
         </div>
         <details class="json-details">
-          <summary>Inspect embedded synthetic_demo_output.json (14,519 bytes, 9.4s runtime)</summary>
+          <summary>Inspect embedded synthetic_demo_output.json (19,730 bytes, 4.5s runtime)</summary>
           <pre class="json-pre"><code>{
   &quot;mode&quot;: &quot;100% synthetic reproducible demo (no patient data)&quot;,
   &quot;seed&quot;: 42,
-  &quot;runtime_seconds&quot;: 9.404,
+  &quot;runtime_seconds&quot;: 4.466,
   &quot;cohort_metadata&quot;: {
     &quot;mode&quot;: &quot;100% synthetic reproducible demo (no patient data)&quot;,
     &quot;seed&quot;: 42,
@@ -1837,7 +1837,7 @@ h3 {
       &quot;calibration_strictly_precedes_eval&quot;: true
     },
     &quot;models&quot;: {
-      &quot;persistence&quot;: {
+      &quot;training_mean&quot;: {
         &quot;mean_mae_mg_dl&quot;: 27.583142952185398,
         &quot;std_mae_mg_dl&quot;: 10.531393724076585,
         &quot;ci_95&quot;: [
@@ -1864,51 +1864,39 @@ h3 {
         }
       },
       &quot;global_gbdt&quot;: {
-        &quot;mean_mae_mg_dl&quot;: 15.32278140594993,
-        &quot;std_mae_mg_dl&quot;: 7.654382759571782,
+        &quot;mean_mae_mg_dl&quot;: 15.29195506660006,
+        &quot;std_mae_mg_dl&quot;: 7.437916525484223,
         &quot;ci_95&quot;: [
-          12.910017970807075,
-          17.920834136320472
+          12.904785385546111,
+          17.832281086812007
         ],
         &quot;per_cohort_mae_mg_dl&quot;: {
-          &quot;healthy&quot;: 8.251055897257174,
-          &quot;prediabetes&quot;: 13.269048562129328,
-          &quot;t2d&quot;: 24.448239758463288
+          &quot;healthy&quot;: 8.252322818628821,
+          &quot;prediabetes&quot;: 13.336512203151692,
+          &quot;t2d&quot;: 24.287030178019666
         }
       },
       &quot;personalized_gbdt&quot;: {
-        &quot;mean_mae_mg_dl&quot;: 12.509337178248805,
-        &quot;std_mae_mg_dl&quot;: 6.0695712307299425,
+        &quot;mean_mae_mg_dl&quot;: 12.481264806012799,
+        &quot;std_mae_mg_dl&quot;: 5.986504526296045,
         &quot;ci_95&quot;: [
-          10.561253698109585,
-          14.526867910546416
+          10.551889972955962,
+          14.46475847990568
         ],
         &quot;per_cohort_mae_mg_dl&quot;: {
-          &quot;healthy&quot;: 6.552566261473571,
-          &quot;prediabetes&quot;: 11.230635956862558,
-          &quot;t2d&quot;: 19.744809316410283
+          &quot;healthy&quot;: 6.504605042496235,
+          &quot;prediabetes&quot;: 11.229270788687439,
+          &quot;t2d&quot;: 19.70991858685472
         }
       }
     },
     &quot;contrasts&quot;: [
       {
         &quot;contrast&quot;: &quot;personalized_gbdt - global_gbdt&quot;,
-        &quot;mean_diff_mg_dl&quot;: -2.8134442277011242,
+        &quot;mean_diff_mg_dl&quot;: -2.8106902605872617,
         &quot;ci_95&quot;: [
-          -4.067441831039367,
-          -1.6244396200204985
-        ],
-        &quot;n_participants&quot;: 36,
-        &quot;improved&quot;: 26,
-        &quot;same&quot;: 0,
-        &quot;regressed&quot;: 10
-      },
-      {
-        &quot;contrast&quot;: &quot;personalized_gbdt - ridge&quot;,
-        &quot;mean_diff_mg_dl&quot;: -3.0764285715266846,
-        &quot;ci_95&quot;: [
-          -4.637185316832173,
-          -1.5988210392534585
+          -3.919245806662582,
+          -1.7408914622327305
         ],
         &quot;n_participants&quot;: 36,
         &quot;improved&quot;: 27,
@@ -1916,11 +1904,23 @@ h3 {
         &quot;regressed&quot;: 9
       },
       {
-        &quot;contrast&quot;: &quot;personalized_gbdt - persistence&quot;,
-        &quot;mean_diff_mg_dl&quot;: -15.073805773936591,
+        &quot;contrast&quot;: &quot;personalized_gbdt - ridge&quot;,
+        &quot;mean_diff_mg_dl&quot;: -3.1045009437626923,
         &quot;ci_95&quot;: [
-          -18.04476056148138,
-          -12.332387546825592
+          -4.616890129288137,
+          -1.6560539152308087
+        ],
+        &quot;n_participants&quot;: 36,
+        &quot;improved&quot;: 27,
+        &quot;same&quot;: 0,
+        &quot;regressed&quot;: 9
+      },
+      {
+        &quot;contrast&quot;: &quot;personalized_gbdt - training_mean&quot;,
+        &quot;mean_diff_mg_dl&quot;: -15.101878146172595,
+        &quot;ci_95&quot;: [
+          -18.012783117006155,
+          -12.404079076945301
         ],
         &quot;n_participants&quot;: 36,
         &quot;improved&quot;: 36,
@@ -1930,7 +1930,256 @@ h3 {
     ]
   },
   &quot;conformal_fairness&quot;: {
-    &quot;protocol&quot;: &quot;subject-disjoint LOPO split-conformal, finite-sample quantile&quot;,
+    &quot;protocol&quot;: &quot;stratified split-conformal, first post-prefix meal per subject&quot;,
+    &quot;split&quot;: {
+      &quot;train&quot;: [
+        &quot;SYN-HEA-077&quot;,
+        &quot;SYN-HEA-060&quot;,
+        &quot;SYN-HEA-016&quot;,
+        &quot;SYN-HEA-010&quot;,
+        &quot;SYN-HEA-032&quot;,
+        &quot;SYN-HEA-053&quot;,
+        &quot;SYN-HEA-017&quot;,
+        &quot;SYN-HEA-045&quot;,
+        &quot;SYN-HEA-049&quot;,
+        &quot;SYN-HEA-047&quot;,
+        &quot;SYN-HEA-057&quot;,
+        &quot;SYN-HEA-063&quot;,
+        &quot;SYN-HEA-004&quot;,
+        &quot;SYN-HEA-035&quot;,
+        &quot;SYN-HEA-031&quot;,
+        &quot;SYN-HEA-011&quot;,
+        &quot;SYN-HEA-069&quot;,
+        &quot;SYN-HEA-075&quot;,
+        &quot;SYN-HEA-055&quot;,
+        &quot;SYN-HEA-050&quot;,
+        &quot;SYN-HEA-007&quot;,
+        &quot;SYN-HEA-039&quot;,
+        &quot;SYN-HEA-071&quot;,
+        &quot;SYN-HEA-012&quot;,
+        &quot;SYN-HEA-079&quot;,
+        &quot;SYN-HEA-042&quot;,
+        &quot;SYN-HEA-023&quot;,
+        &quot;SYN-HEA-020&quot;,
+        &quot;SYN-HEA-036&quot;,
+        &quot;SYN-HEA-065&quot;,
+        &quot;SYN-HEA-048&quot;,
+        &quot;SYN-HEA-013&quot;,
+        &quot;SYN-HEA-054&quot;,
+        &quot;SYN-HEA-015&quot;,
+        &quot;SYN-HEA-014&quot;,
+        &quot;SYN-HEA-067&quot;,
+        &quot;SYN-HEA-037&quot;,
+        &quot;SYN-HEA-066&quot;,
+        &quot;SYN-HEA-078&quot;,
+        &quot;SYN-HEA-009&quot;,
+        &quot;SYN-PRE-142&quot;,
+        &quot;SYN-PRE-107&quot;,
+        &quot;SYN-PRE-081&quot;,
+        &quot;SYN-PRE-122&quot;,
+        &quot;SYN-PRE-091&quot;,
+        &quot;SYN-PRE-108&quot;,
+        &quot;SYN-PRE-151&quot;,
+        &quot;SYN-PRE-141&quot;,
+        &quot;SYN-PRE-120&quot;,
+        &quot;SYN-PRE-132&quot;,
+        &quot;SYN-PRE-158&quot;,
+        &quot;SYN-PRE-100&quot;,
+        &quot;SYN-PRE-094&quot;,
+        &quot;SYN-PRE-148&quot;,
+        &quot;SYN-PRE-154&quot;,
+        &quot;SYN-PRE-109&quot;,
+        &quot;SYN-PRE-116&quot;,
+        &quot;SYN-PRE-086&quot;,
+        &quot;SYN-PRE-155&quot;,
+        &quot;SYN-PRE-157&quot;,
+        &quot;SYN-PRE-129&quot;,
+        &quot;SYN-PRE-139&quot;,
+        &quot;SYN-PRE-090&quot;,
+        &quot;SYN-PRE-110&quot;,
+        &quot;SYN-PRE-159&quot;,
+        &quot;SYN-PRE-082&quot;,
+        &quot;SYN-PRE-103&quot;,
+        &quot;SYN-PRE-125&quot;,
+        &quot;SYN-PRE-123&quot;,
+        &quot;SYN-PRE-126&quot;,
+        &quot;SYN-PRE-099&quot;,
+        &quot;SYN-PRE-144&quot;,
+        &quot;SYN-PRE-095&quot;,
+        &quot;SYN-PRE-156&quot;,
+        &quot;SYN-PRE-102&quot;,
+        &quot;SYN-PRE-104&quot;,
+        &quot;SYN-PRE-140&quot;,
+        &quot;SYN-PRE-146&quot;,
+        &quot;SYN-PRE-130&quot;,
+        &quot;SYN-PRE-152&quot;,
+        &quot;SYN-T2D-200&quot;,
+        &quot;SYN-T2D-236&quot;,
+        &quot;SYN-T2D-233&quot;,
+        &quot;SYN-T2D-168&quot;,
+        &quot;SYN-T2D-188&quot;,
+        &quot;SYN-T2D-162&quot;,
+        &quot;SYN-T2D-193&quot;,
+        &quot;SYN-T2D-208&quot;,
+        &quot;SYN-T2D-210&quot;,
+        &quot;SYN-T2D-224&quot;,
+        &quot;SYN-T2D-185&quot;,
+        &quot;SYN-T2D-221&quot;,
+        &quot;SYN-T2D-209&quot;,
+        &quot;SYN-T2D-173&quot;,
+        &quot;SYN-T2D-216&quot;,
+        &quot;SYN-T2D-178&quot;,
+        &quot;SYN-T2D-183&quot;,
+        &quot;SYN-T2D-198&quot;,
+        &quot;SYN-T2D-237&quot;,
+        &quot;SYN-T2D-195&quot;,
+        &quot;SYN-T2D-175&quot;,
+        &quot;SYN-T2D-174&quot;,
+        &quot;SYN-T2D-187&quot;,
+        &quot;SYN-T2D-181&quot;,
+        &quot;SYN-T2D-192&quot;,
+        &quot;SYN-T2D-238&quot;,
+        &quot;SYN-T2D-194&quot;,
+        &quot;SYN-T2D-169&quot;,
+        &quot;SYN-T2D-206&quot;,
+        &quot;SYN-T2D-179&quot;,
+        &quot;SYN-T2D-186&quot;,
+        &quot;SYN-T2D-172&quot;,
+        &quot;SYN-T2D-190&quot;,
+        &quot;SYN-T2D-227&quot;,
+        &quot;SYN-T2D-170&quot;,
+        &quot;SYN-T2D-182&quot;,
+        &quot;SYN-T2D-220&quot;,
+        &quot;SYN-T2D-184&quot;,
+        &quot;SYN-T2D-202&quot;,
+        &quot;SYN-T2D-165&quot;
+      ],
+      &quot;calibration&quot;: [
+        &quot;SYN-HEA-034&quot;,
+        &quot;SYN-HEA-052&quot;,
+        &quot;SYN-HEA-041&quot;,
+        &quot;SYN-HEA-029&quot;,
+        &quot;SYN-HEA-062&quot;,
+        &quot;SYN-HEA-026&quot;,
+        &quot;SYN-HEA-001&quot;,
+        &quot;SYN-HEA-061&quot;,
+        &quot;SYN-HEA-022&quot;,
+        &quot;SYN-HEA-038&quot;,
+        &quot;SYN-HEA-019&quot;,
+        &quot;SYN-HEA-043&quot;,
+        &quot;SYN-HEA-027&quot;,
+        &quot;SYN-HEA-058&quot;,
+        &quot;SYN-HEA-051&quot;,
+        &quot;SYN-HEA-005&quot;,
+        &quot;SYN-HEA-028&quot;,
+        &quot;SYN-HEA-025&quot;,
+        &quot;SYN-HEA-018&quot;,
+        &quot;SYN-HEA-008&quot;,
+        &quot;SYN-PRE-133&quot;,
+        &quot;SYN-PRE-096&quot;,
+        &quot;SYN-PRE-114&quot;,
+        &quot;SYN-PRE-131&quot;,
+        &quot;SYN-PRE-088&quot;,
+        &quot;SYN-PRE-112&quot;,
+        &quot;SYN-PRE-124&quot;,
+        &quot;SYN-PRE-087&quot;,
+        &quot;SYN-PRE-128&quot;,
+        &quot;SYN-PRE-145&quot;,
+        &quot;SYN-PRE-089&quot;,
+        &quot;SYN-PRE-117&quot;,
+        &quot;SYN-PRE-150&quot;,
+        &quot;SYN-PRE-105&quot;,
+        &quot;SYN-PRE-160&quot;,
+        &quot;SYN-PRE-121&quot;,
+        &quot;SYN-PRE-115&quot;,
+        &quot;SYN-PRE-138&quot;,
+        &quot;SYN-PRE-111&quot;,
+        &quot;SYN-PRE-084&quot;,
+        &quot;SYN-T2D-219&quot;,
+        &quot;SYN-T2D-211&quot;,
+        &quot;SYN-T2D-215&quot;,
+        &quot;SYN-T2D-207&quot;,
+        &quot;SYN-T2D-197&quot;,
+        &quot;SYN-T2D-205&quot;,
+        &quot;SYN-T2D-171&quot;,
+        &quot;SYN-T2D-164&quot;,
+        &quot;SYN-T2D-176&quot;,
+        &quot;SYN-T2D-196&quot;,
+        &quot;SYN-T2D-240&quot;,
+        &quot;SYN-T2D-230&quot;,
+        &quot;SYN-T2D-204&quot;,
+        &quot;SYN-T2D-213&quot;,
+        &quot;SYN-T2D-231&quot;,
+        &quot;SYN-T2D-232&quot;,
+        &quot;SYN-T2D-180&quot;,
+        &quot;SYN-T2D-223&quot;,
+        &quot;SYN-T2D-201&quot;,
+        &quot;SYN-T2D-167&quot;
+      ],
+      &quot;test&quot;: [
+        &quot;SYN-HEA-030&quot;,
+        &quot;SYN-HEA-072&quot;,
+        &quot;SYN-HEA-080&quot;,
+        &quot;SYN-HEA-076&quot;,
+        &quot;SYN-HEA-056&quot;,
+        &quot;SYN-HEA-070&quot;,
+        &quot;SYN-HEA-006&quot;,
+        &quot;SYN-HEA-002&quot;,
+        &quot;SYN-HEA-059&quot;,
+        &quot;SYN-HEA-044&quot;,
+        &quot;SYN-HEA-003&quot;,
+        &quot;SYN-HEA-046&quot;,
+        &quot;SYN-HEA-064&quot;,
+        &quot;SYN-HEA-074&quot;,
+        &quot;SYN-HEA-021&quot;,
+        &quot;SYN-HEA-068&quot;,
+        &quot;SYN-HEA-073&quot;,
+        &quot;SYN-HEA-033&quot;,
+        &quot;SYN-HEA-040&quot;,
+        &quot;SYN-HEA-024&quot;,
+        &quot;SYN-PRE-106&quot;,
+        &quot;SYN-PRE-113&quot;,
+        &quot;SYN-PRE-119&quot;,
+        &quot;SYN-PRE-149&quot;,
+        &quot;SYN-PRE-085&quot;,
+        &quot;SYN-PRE-118&quot;,
+        &quot;SYN-PRE-137&quot;,
+        &quot;SYN-PRE-101&quot;,
+        &quot;SYN-PRE-097&quot;,
+        &quot;SYN-PRE-127&quot;,
+        &quot;SYN-PRE-135&quot;,
+        &quot;SYN-PRE-143&quot;,
+        &quot;SYN-PRE-083&quot;,
+        &quot;SYN-PRE-134&quot;,
+        &quot;SYN-PRE-147&quot;,
+        &quot;SYN-PRE-136&quot;,
+        &quot;SYN-PRE-092&quot;,
+        &quot;SYN-PRE-098&quot;,
+        &quot;SYN-PRE-093&quot;,
+        &quot;SYN-PRE-153&quot;,
+        &quot;SYN-T2D-166&quot;,
+        &quot;SYN-T2D-214&quot;,
+        &quot;SYN-T2D-199&quot;,
+        &quot;SYN-T2D-217&quot;,
+        &quot;SYN-T2D-177&quot;,
+        &quot;SYN-T2D-229&quot;,
+        &quot;SYN-T2D-235&quot;,
+        &quot;SYN-T2D-239&quot;,
+        &quot;SYN-T2D-222&quot;,
+        &quot;SYN-T2D-161&quot;,
+        &quot;SYN-T2D-163&quot;,
+        &quot;SYN-T2D-203&quot;,
+        &quot;SYN-T2D-234&quot;,
+        &quot;SYN-T2D-226&quot;,
+        &quot;SYN-T2D-191&quot;,
+        &quot;SYN-T2D-228&quot;,
+        &quot;SYN-T2D-218&quot;,
+        &quot;SYN-T2D-225&quot;,
+        &quot;SYN-T2D-212&quot;,
+        &quot;SYN-T2D-189&quot;
+      ]
+    },
+    &quot;seed&quot;: 42,
     &quot;subject_disjoint&quot;: true,
     &quot;cohorts&quot;: [
       &quot;healthy&quot;,
@@ -1946,85 +2195,85 @@ h3 {
         &quot;alpha&quot;: 0.2,
         &quot;target_coverage&quot;: 0.8,
         &quot;pooled&quot;: {
-          &quot;overall_coverage&quot;: 0.796875,
-          &quot;overall_deviation&quot;: -0.0031250000000000444,
-          &quot;mean_width_mg_dl&quot;: 38.5401198746841,
-          &quot;max_abs_deviation&quot;: 0.21666666666666667,
+          &quot;overall_coverage&quot;: 0.7833333333333333,
+          &quot;overall_deviation&quot;: -0.01666666666666672,
+          &quot;mean_width_mg_dl&quot;: 36.400224220386164,
+          &quot;max_abs_deviation&quot;: 0.25,
           &quot;cohorts&quot;: {
             &quot;healthy&quot;: {
-              &quot;coverage&quot;: 0.984375,
-              &quot;deviation_from_target&quot;: 0.18437499999999996,
-              &quot;mean_width_mg_dl&quot;: 39.12274074571901,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.95,
+              &quot;deviation_from_target&quot;: 0.1499999999999999,
+              &quot;mean_width_mg_dl&quot;: 36.40022422038619,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;prediabetes&quot;: {
-              &quot;coverage&quot;: 0.8229166666666666,
-              &quot;deviation_from_target&quot;: 0.022916666666666585,
-              &quot;mean_width_mg_dl&quot;: 38.562526474186434,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.85,
+              &quot;deviation_from_target&quot;: 0.04999999999999993,
+              &quot;mean_width_mg_dl&quot;: 36.40022422038619,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;t2d&quot;: {
-              &quot;coverage&quot;: 0.5833333333333334,
-              &quot;deviation_from_target&quot;: -0.21666666666666667,
-              &quot;mean_width_mg_dl&quot;: 37.93509240414684,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.55,
+              &quot;deviation_from_target&quot;: -0.25,
+              &quot;mean_width_mg_dl&quot;: 36.40022422038619,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             }
           }
         },
         &quot;per_cohort&quot;: {
-          &quot;overall_coverage&quot;: 0.8038194444444444,
-          &quot;overall_deviation&quot;: 0.0038194444444443754,
-          &quot;mean_width_mg_dl&quot;: 41.20449725966375,
-          &quot;max_abs_deviation&quot;: 0.012499999999999956,
+          &quot;overall_coverage&quot;: 0.8333333333333334,
+          &quot;overall_deviation&quot;: 0.033333333333333326,
+          &quot;mean_width_mg_dl&quot;: 43.506345200519476,
+          &quot;max_abs_deviation&quot;: 0.1499999999999999,
           &quot;cohorts&quot;: {
             &quot;healthy&quot;: {
-              &quot;coverage&quot;: 0.8020833333333334,
-              &quot;deviation_from_target&quot;: 0.002083333333333326,
-              &quot;mean_width_mg_dl&quot;: 21.864849744993105,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.7,
+              &quot;deviation_from_target&quot;: -0.10000000000000009,
+              &quot;mean_width_mg_dl&quot;: 17.073511704564407,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;prediabetes&quot;: {
-              &quot;coverage&quot;: 0.8125,
-              &quot;deviation_from_target&quot;: 0.012499999999999956,
-              &quot;mean_width_mg_dl&quot;: 36.78293883539439,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.85,
+              &quot;deviation_from_target&quot;: 0.04999999999999993,
+              &quot;mean_width_mg_dl&quot;: 43.744307002336335,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;t2d&quot;: {
-              &quot;coverage&quot;: 0.796875,
-              &quot;deviation_from_target&quot;: -0.0031250000000000444,
-              &quot;mean_width_mg_dl&quot;: 64.96570319860378,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.95,
+              &quot;deviation_from_target&quot;: 0.1499999999999999,
+              &quot;mean_width_mg_dl&quot;: 69.70121689465768,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             }
           }
         },
         &quot;fairness_delta&quot;: {
-          &quot;pooled_max_abs_deviation&quot;: 0.21666666666666667,
-          &quot;per_cohort_max_abs_deviation&quot;: 0.012499999999999956,
-          &quot;max_abs_deviation_reduction&quot;: 0.20416666666666672,
+          &quot;pooled_max_abs_deviation&quot;: 0.25,
+          &quot;per_cohort_max_abs_deviation&quot;: 0.1499999999999999,
+          &quot;max_abs_deviation_reduction&quot;: 0.10000000000000009,
           &quot;cohort_gaps&quot;: {
             &quot;healthy&quot;: {
-              &quot;pooled_coverage&quot;: 0.984375,
-              &quot;per_cohort_coverage&quot;: 0.8020833333333334,
-              &quot;pooled_abs_gap&quot;: 0.18437499999999996,
-              &quot;per_cohort_abs_gap&quot;: 0.002083333333333326
+              &quot;pooled_coverage&quot;: 0.95,
+              &quot;per_cohort_coverage&quot;: 0.7,
+              &quot;pooled_abs_gap&quot;: 0.1499999999999999,
+              &quot;per_cohort_abs_gap&quot;: 0.10000000000000009
             },
             &quot;prediabetes&quot;: {
-              &quot;pooled_coverage&quot;: 0.8229166666666666,
-              &quot;per_cohort_coverage&quot;: 0.8125,
-              &quot;pooled_abs_gap&quot;: 0.022916666666666585,
-              &quot;per_cohort_abs_gap&quot;: 0.012499999999999956
+              &quot;pooled_coverage&quot;: 0.85,
+              &quot;per_cohort_coverage&quot;: 0.85,
+              &quot;pooled_abs_gap&quot;: 0.04999999999999993,
+              &quot;per_cohort_abs_gap&quot;: 0.04999999999999993
             },
             &quot;t2d&quot;: {
-              &quot;pooled_coverage&quot;: 0.5833333333333334,
-              &quot;per_cohort_coverage&quot;: 0.796875,
-              &quot;pooled_abs_gap&quot;: 0.21666666666666667,
-              &quot;per_cohort_abs_gap&quot;: 0.0031250000000000444
+              &quot;pooled_coverage&quot;: 0.55,
+              &quot;per_cohort_coverage&quot;: 0.95,
+              &quot;pooled_abs_gap&quot;: 0.25,
+              &quot;per_cohort_abs_gap&quot;: 0.1499999999999999
             }
           }
         }
@@ -2033,90 +2282,91 @@ h3 {
         &quot;alpha&quot;: 0.1,
         &quot;target_coverage&quot;: 0.9,
         &quot;pooled&quot;: {
-          &quot;overall_coverage&quot;: 0.8993055555555556,
-          &quot;overall_deviation&quot;: -0.000694444444444442,
-          &quot;mean_width_mg_dl&quot;: 58.03508741861783,
-          &quot;max_abs_deviation&quot;: 0.14479166666666665,
+          &quot;overall_coverage&quot;: 0.9,
+          &quot;overall_deviation&quot;: 0.0,
+          &quot;mean_width_mg_dl&quot;: 57.64537320423001,
+          &quot;max_abs_deviation&quot;: 0.09999999999999998,
           &quot;cohorts&quot;: {
             &quot;healthy&quot;: {
               &quot;coverage&quot;: 1.0,
               &quot;deviation_from_target&quot;: 0.09999999999999998,
-              &quot;mean_width_mg_dl&quot;: 58.8431205399343,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;mean_width_mg_dl&quot;: 57.64537320423002,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;prediabetes&quot;: {
-              &quot;coverage&quot;: 0.9427083333333334,
-              &quot;deviation_from_target&quot;: 0.04270833333333335,
-              &quot;mean_width_mg_dl&quot;: 58.43497470833234,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.9,
+              &quot;deviation_from_target&quot;: 0.0,
+              &quot;mean_width_mg_dl&quot;: 57.64537320423002,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;t2d&quot;: {
-              &quot;coverage&quot;: 0.7552083333333334,
-              &quot;deviation_from_target&quot;: -0.14479166666666665,
-              &quot;mean_width_mg_dl&quot;: 56.82716700758679,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.8,
+              &quot;deviation_from_target&quot;: -0.09999999999999998,
+              &quot;mean_width_mg_dl&quot;: 57.64537320423002,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             }
           }
         },
         &quot;per_cohort&quot;: {
-          &quot;overall_coverage&quot;: 0.9010416666666666,
-          &quot;overall_deviation&quot;: 0.0010416666666666075,
-          &quot;mean_width_mg_dl&quot;: 50.35490112704658,
-          &quot;max_abs_deviation&quot;: 0.0010416666666666075,
+          &quot;overall_coverage&quot;: 0.9,
+          &quot;overall_deviation&quot;: 0.0,
+          &quot;mean_width_mg_dl&quot;: 50.83317379951138,
+          &quot;max_abs_deviation&quot;: 0.09999999999999998,
           &quot;cohorts&quot;: {
             &quot;healthy&quot;: {
-              &quot;coverage&quot;: 0.9010416666666666,
-              &quot;deviation_from_target&quot;: 0.0010416666666666075,
-              &quot;mean_width_mg_dl&quot;: 26.44557400014104,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.85,
+              &quot;deviation_from_target&quot;: -0.050000000000000044,
+              &quot;mean_width_mg_dl&quot;: 25.54708015572105,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;prediabetes&quot;: {
-              &quot;coverage&quot;: 0.9010416666666666,
-              &quot;deviation_from_target&quot;: 0.0010416666666666075,
-              &quot;mean_width_mg_dl&quot;: 46.64417837569555,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 0.85,
+              &quot;deviation_from_target&quot;: -0.050000000000000044,
+              &quot;mean_width_mg_dl&quot;: 49.20821620661352,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             },
             &quot;t2d&quot;: {
-              &quot;coverage&quot;: 0.9010416666666666,
-              &quot;deviation_from_target&quot;: 0.0010416666666666075,
-              &quot;mean_width_mg_dl&quot;: 77.97495100530314,
-              &quot;n_participants&quot;: 12,
-              &quot;n_windows&quot;: 192
+              &quot;coverage&quot;: 1.0,
+              &quot;deviation_from_target&quot;: 0.09999999999999998,
+              &quot;mean_width_mg_dl&quot;: 77.74422503619957,
+              &quot;n_participants&quot;: 20,
+              &quot;n_windows&quot;: 20
             }
           }
         },
         &quot;fairness_delta&quot;: {
-          &quot;pooled_max_abs_deviation&quot;: 0.14479166666666665,
-          &quot;per_cohort_max_abs_deviation&quot;: 0.0010416666666666075,
-          &quot;max_abs_deviation_reduction&quot;: 0.14375000000000004,
+          &quot;pooled_max_abs_deviation&quot;: 0.09999999999999998,
+          &quot;per_cohort_max_abs_deviation&quot;: 0.09999999999999998,
+          &quot;max_abs_deviation_reduction&quot;: 0.0,
           &quot;cohort_gaps&quot;: {
             &quot;healthy&quot;: {
               &quot;pooled_coverage&quot;: 1.0,
-              &quot;per_cohort_coverage&quot;: 0.9010416666666666,
+              &quot;per_cohort_coverage&quot;: 0.85,
               &quot;pooled_abs_gap&quot;: 0.09999999999999998,
-              &quot;per_cohort_abs_gap&quot;: 0.0010416666666666075
+              &quot;per_cohort_abs_gap&quot;: 0.050000000000000044
             },
             &quot;prediabetes&quot;: {
-              &quot;pooled_coverage&quot;: 0.9427083333333334,
-              &quot;per_cohort_coverage&quot;: 0.9010416666666666,
-              &quot;pooled_abs_gap&quot;: 0.04270833333333335,
-              &quot;per_cohort_abs_gap&quot;: 0.0010416666666666075
+              &quot;pooled_coverage&quot;: 0.9,
+              &quot;per_cohort_coverage&quot;: 0.85,
+              &quot;pooled_abs_gap&quot;: 0.0,
+              &quot;per_cohort_abs_gap&quot;: 0.050000000000000044
             },
             &quot;t2d&quot;: {
-              &quot;pooled_coverage&quot;: 0.7552083333333334,
-              &quot;per_cohort_coverage&quot;: 0.9010416666666666,
-              &quot;pooled_abs_gap&quot;: 0.14479166666666665,
-              &quot;per_cohort_abs_gap&quot;: 0.0010416666666666075
+              &quot;pooled_coverage&quot;: 0.8,
+              &quot;per_cohort_coverage&quot;: 1.0,
+              &quot;pooled_abs_gap&quot;: 0.09999999999999998,
+              &quot;per_cohort_abs_gap&quot;: 0.09999999999999998
             }
           }
         }
       }
-    }
+    },
+    &quot;generation_seed&quot;: 43
   },
   &quot;multilingual_retrieval&quot;: {
     &quot;n_queries&quot;: 12,

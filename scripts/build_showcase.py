@@ -111,7 +111,7 @@ def render_boundary_svg() -> str:
   <rect x="516" y="12" width="432" height="256" rx="8" fill="#ffffff" stroke="#0f766e" stroke-opacity="0.45" stroke-width="1.25"/>
   <line x1="516" y1="54" x2="948" y2="54" stroke="#dce8e6" stroke-width="1"/>
   <text x="532" y="38" font-family="Georgia, serif" font-size="15" font-weight="500" fill="#111827">Offline research lab</text>
-  <text x="932" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#0f766e">47 experiments · Arsalan</text>
+  <text x="932" y="38" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" fill="#0f766e">47 studies · Arsalan</text>
 
   <rect x="532" y="70" width="192" height="62" rx="6" fill="#f7f8fa" stroke="#e2e6ec" stroke-width="1"/>
   <text x="544" y="90" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="500" fill="#111827">Track A · Meal forecasting</text>
@@ -140,7 +140,7 @@ def render_boundary_svg() -> str:
   <rect x="12" y="280" width="936" height="36" rx="6" fill="#ffffff" stroke="#e2e6ec" stroke-width="1"/>
   <text x="28" y="302" font-family="system-ui, -apple-system, sans-serif" font-size="11.5" fill="#4b5563">
     <tspan font-weight="500" fill="#111827">Arsalan Qasim ownership:</tspan>
-    <tspan dx="6">Backend services &amp; Azure deployment · ML forecasting pipelines · Multilingual retrieval &amp; safety eval · All 47 offline lab experiments</tspan>
+    <tspan dx="6">Backend services &amp; Azure deployment · ML forecasting pipelines · Multilingual retrieval &amp; safety eval · 47 offline research questions</tspan>
   </text>
 </svg>
 """.strip()
@@ -937,7 +937,7 @@ def render_demo_section(demo_path: Path) -> str:
             <div class="demo-sub">Global GBDT to personalized GBDT (seed {demo["seed"]})</div>
           </div>
           <div class="demo-cell">
-            <div class="demo-label">T2D coverage at 80% target (split-conformal)</div>
+            <div class="demo-label">Synthetic T2D coverage at 80% target (20 test subjects)</div>
             <div class="demo-fig mono">{c80["pooled"]["cohorts"]["t2d"]["coverage"] * 100:.1f}% → {c80["per_cohort"]["cohorts"]["t2d"]["coverage"] * 100:.1f}%</div>
             <div class="demo-sub">Pooled to per-cohort calibration (max |dev| {c80["pooled"]["max_abs_deviation"]:.3f} → {c80["per_cohort"]["max_abs_deviation"]:.3f})</div>
           </div>
@@ -954,17 +954,17 @@ def render_demo_section(demo_path: Path) -> str:
     else:
         summary_html = """
         <div class="surface-block">
-          <p class="rail-copy">Run <code>python scripts/run_synthetic_demo.py</code> and then <code>python scripts/build_showcase.py</code> to embed a fresh synthetic output report directly on this page.</p>
+          <p class="rail-copy">Run <code>python scripts/run_synthetic_demo.py --output data/synthetic_demo_output.json</code> and then <code>python scripts/build_showcase.py</code> to embed a fresh synthetic output report directly on this page.</p>
         </div>"""
 
     return f"""
     <section class="section" id="synthetic-demo">
       <div class="section-head">
         <h2>Reproducible synthetic harness</h2>
-        <p>Zero patient data required. The harness runs strict LOPO evaluation, pooled vs per-cohort split-conformal calibration, and multilingual retrieval ranking metrics in under 10 seconds.</p>
+        <p>The LOPO demo uses a training-mean baseline. A separate synthetic sample uses 120 training, 60 calibration and 60 test participants, with one first post-prefix meal per calibration or test subject. <a href="https://github.com/arsalanqasim/glycotwin-eval/blob/main/docs/EXPERIMENTS.md">Explore all 47 research questions</a>.</p>
       </div>
       <div class="cli-strip">
-        <code id="demo-cmd">python scripts/run_synthetic_demo.py</code>
+        <code id="demo-cmd">python scripts/run_synthetic_demo.py --output data/synthetic_demo_output.json</code>
         <button type="button" class="btn-copy" id="copy-btn" aria-live="polite">Copy command</button>
       </div>
       {summary_html}
@@ -1906,7 +1906,7 @@ def build_html(data: dict[str, Any], demo_path: Path) -> str:
           <span>Arsalan Qasim</span><span class="sep">/</span><span>COMSATS University Islamabad</span><span class="sep">/</span><span>No patient data</span>
         </div>
         <h1>GlycoTwin Eval</h1>
-        <p class="hero-sub">Aggregate results from 47 controlled ML experiments across post-meal glucose forecasting, conformal fairness, multilingual retrieval, and dish vision. Kept strictly separate from the deployed two-person FYP capstone.</p>
+        <p class="hero-sub">Selected findings from 47 research questions across post-meal glucose forecasting, conformal fairness, multilingual retrieval, and dish vision. Kept strictly separate from the deployed two-person FYP capstone.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#benchmarks">Jump to benchmarks</a>
           <a class="btn btn-secondary" href="{esc(proj["repo_url"])}" rel="noopener">GitHub repository</a>

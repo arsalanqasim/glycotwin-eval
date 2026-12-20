@@ -21,7 +21,7 @@ MEAL_FEATURE_NAMES: tuple[str, ...] = (
 )
 
 MODEL_NAMES: tuple[str, ...] = (
-    "persistence",
+    "training_mean",
     "ridge",
     "global_gbdt",
     "personalized_gbdt",
@@ -102,7 +102,7 @@ def run_lopo_benchmark(
     """Run strict Leave-One-Participant-Out benchmarking across 4 models.
 
     Models evaluated on identical post-48h meal windows:
-      1. ``persistence``: training-set mean peak rise baseline.
+      1. ``training_mean``: training-set mean peak rise baseline.
       2. ``ridge``: standardized Ridge(alpha=1.0) on meal + pre-meal features only.
       3. ``global_gbdt``: HistGradientBoostingRegressor on meal + pre-meal features only.
       4. ``personalized_gbdt``: HistGradientBoostingRegressor on meal + 12 personal 48h stats.
@@ -140,8 +140,8 @@ def run_lopo_benchmark(
 
         x_meal_test, x_pers_test, y_test, _ = cached[hold_idx]
 
-        # 1. Persistence / training mean baseline
-        pred_persistence = np.full(y_test.shape, float(np.mean(y_train)), dtype=np.float64)
+        # 1. Training mean baseline
+        pred_training_mean = np.full(y_test.shape, float(np.mean(y_train)), dtype=np.float64)
 
         # 2. Ridge regression on meal + pre-meal features only
         ridge_model = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
@@ -173,7 +173,7 @@ def run_lopo_benchmark(
         pred_pers = pers_gbdt.predict(x_pers_test)
 
         preds = {
-            "persistence": pred_persistence,
+            "training_mean": pred_training_mean,
             "ridge": pred_ridge,
             "global_gbdt": pred_global,
             "personalized_gbdt": pred_pers,
@@ -230,8 +230,8 @@ def run_lopo_benchmark(
         ),
         _paired_contrast(
             model_arrays["personalized_gbdt"],
-            model_arrays["persistence"],
-            "personalized_gbdt - persistence",
+            model_arrays["training_mean"],
+            "personalized_gbdt - training_mean",
             n_bootstrap=n_bootstrap,
             rng=rng,
         ),
