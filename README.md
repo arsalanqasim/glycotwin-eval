@@ -35,6 +35,7 @@ This repository explicitly separates what shipped in the capstone demo from the 
 | **Shanghai T2D** (102 subj, 2,324 windows, est. carbs, 15-min CGM) | Personalized LightGBM (`gbdt_p1_stats`) | **30.92** | [28.67, 33.34] | 33.75 [31.15, 36.45] | +2.82 [+1.23, +4.47] (P1 better) |
 
 - 10 TSFM families benchmarked (`EXP-010/019/020/029/031/033/044/045`). Known-future carb covariates drove 8/8 significant gains in `EXP-020` (CGMacros FT+cov `−12.53 mg/dL` vs FT), yet local LightGBM remained champion on both cohorts.
+- **Paired personalization check (CGMacros).** Comparing baseline and personalized LightGBM on the same 45 participants gave a mean peak-rise MAE reduction of 2.49 mg/dL (95% paired bootstrap interval −0.47 to 5.71). The interval includes zero. This is a separate comparison from the TSFM column above. After installation, run `python -m glycotwin_eval.paired_rise path/to/metrics_by_patient_cgmacros.csv` on the authorized EXP-001 export (`dataset,pid,model,rise_err`). The script resamples participant differences 10,000 times with seed 20261030. Participant rows remain private.
 - CGMacros P1 secondary metrics: `iAUC120 1898.8 [1702.2, 2123.8]`, peak-time `40.0 [37.2, 43.1] min`. Shanghai T2D P1: `iAUC120 1995.7 [1851.8, 2145.5]`, peak-time `47.6 [45.2, 49.9] min`.
 
 ### 2. AI-READI Ambient Glucose Scale & Conformal Fairness (`EXP-046`, `EXP-047`)
